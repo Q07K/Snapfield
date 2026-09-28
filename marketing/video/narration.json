@@ -1,0 +1,39 @@
+{
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Despina",
+  "notes": "Style: Bright, friendly and trustworthy narrator for a Korean tech product explainer video. A warm smile in the voice, clear diction, a lively natural pace slightly brisker than conversation, light emphasis on key words. No sighs, laughter or background sounds.",
+  "timing": { "fps": 30, "lead": 0.6, "gap": 0.35, "tail": 0.8, "overlap": 0.5 },
+  "scenes": [
+    { "id": 1, "lead": 1.6 },
+    { "id": 2 },
+    { "id": 3, "lead": 1.2 },
+    { "id": 4, "lead": 1.0 },
+    { "id": 5 },
+    { "id": 6, "lead": 1.4 },
+    { "id": 7, "lead": 0.8 },
+    { "id": 8, "tail": 3.5 }
+  ],
+  "lines": [
+    { "id": "1a", "scene": 1, "tts": "모니터에 노트북, 태블릿, 그리고 폰까지." },
+    { "id": "1b", "scene": 1, "tts": "책상 위 화면은 계속 늘어나는데, 손은 여전히 하나예요." },
+    { "id": "1c", "scene": 1, "tts": "기기를 바꿀 때마다 키보드와 마우스도 같이 바꿔 잡아야 하죠." },
+    { "id": "2a", "scene": 2, "tts": "화면을 이어 주는 도구도 있지만, 대부분은 픽셀을 기준으로 이어요." },
+    { "id": "2b", "scene": 2, "tts": "크기와 해상도가 다른 화면이 섞이면, 경계를 넘는 순간 커서가 엉뚱한 높이로 튀어 버리죠." },
+    { "id": "3a", "scene": 3, "tts": "스냅필드는 화면을 실제 크기로 다뤄요.", "caption": "Snapfield는 화면을 실제 크기로 다뤄요." },
+    { "id": "3b", "scene": 3, "tts": "모든 화면을 밀리미터 단위의 한 평면 위에, 책상에 놓인 그대로 배치하죠." },
+    { "id": "3c", "scene": 3, "tts": "그래서 커서는 경계에서도 같은 높이로 넘어가고, 떨어져 있는 화면 사이도 자연스럽게 이어져요." },
+    { "id": "4a", "scene": 4, "tts": "윈도우 PC는 물론이고 안드로이드 폰과 태블릿, 리눅스 데스크톱도 평면 위의 화면이 돼요." },
+    { "id": "4b", "scene": 4, "tts": "PC 한 대로 여러 기기를 한꺼번에 연결해서, 전부 하나의 화면처럼 쓸 수 있어요." },
+    { "id": "5a", "scene": 5, "tts": "키보드는 커서를 따라가요." },
+    { "id": "5b", "scene": 5, "tts": "폰에서도 PC 키보드로 한글을 그대로 치고, 복사한 글과 이미지는 기기 사이를 오가요." },
+    { "id": "5c", "scene": 5, "tts": "PC끼리는 파일도 복사해서 바로 붙여 넣을 수 있고요." },
+    { "id": "6a", "scene": 6, "tts": "배치는 실제 책상 모습대로 끌어다 놓기만 하면 돼요." },
+    { "id": "6b", "scene": 6, "tts": "놓는 순간 저장되고 바로 반영되죠." },
+    { "id": "6c", "scene": 6, "tts": "사무실과 집처럼 자주 바뀌는 배치는 프리셋으로 저장해 두면 편해요." },
+    { "id": "7a", "scene": 7, "tts": "같은 네트워크에 있는 기기는 알아서 목록에 나타나요." },
+    { "id": "7b", "scene": 7, "tts": "화면에 뜬 여섯 자리 코드만 입력하면 연결 끝." },
+    { "id": "7c", "scene": 7, "tts": "모든 입력과 클립보드는 암호화되어 오가고, 외부 서버는 거치지 않아요." },
+    { "id": "8a", "scene": 8, "tts": "여러 기기를, 하나의 책상처럼." },
+    { "id": "8b", "scene": 8, "tts": "스냅필드를 지금 깃허브에서 받아 보세요.", "caption": "Snapfield를 지금 GitHub에서 받아 보세요.", "delivery": "Deliver this closing line a touch brighter and more inviting." }
+  ]
+}

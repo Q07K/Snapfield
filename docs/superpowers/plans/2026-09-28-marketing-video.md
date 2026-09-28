@@ -16,7 +16,7 @@
 - Length target 90–120 s (plan for ~112 s). If the timeline exceeds 118 s, tighten timing first (Task 6, step 6).
 - Narration: `gemini-3.8-flash-tts`, voice `Despina`, requests use the `### DIRECTOR'S NOTES` / `### TRANSCRIPT` layout (plain instructions get read aloud).
 - TTS text uses Hangul readings (스냅필드, 깃허브); captions use Snapfield / GitHub.
-- A line is accepted only if its transcript similarity ≥ 0.9 (1 − Levenshtein / longer length, normalized) and its duration is plausible.
+- A line is accepted only if its transcript similarity ≥ 0.95 (1 − Levenshtein / longer length, normalized) — below that a second independent transcription may vouch for it — and its duration is plausible.
 - Captions longer than 28 characters (spaces included) split once at a comma.
 - Mix (track gain): narration 0 dB, music −10 dB ducked to −22 dB under speech with 0.25 s ramps, SFX ≈ −12 dB.
 - API key: `GEMINI_API_KEY` env or `secrets.json` → `gemini_paid_api_keys[0]` at the repo root. Never print it.
@@ -953,11 +953,17 @@ async function synth(line) {
   return /wav/.test(a.mimeType) ? buf : wrapPcm(buf, +(/rate=(\d+)/.exec(a.mimeType)?.[1] ?? 24000));
 }
 
+// The dedicated ASR model hears without a script hint (a general model misheard 잡아야 as 줘야);
+// it answers in an audioTranscription part. Fall back to the general model if it returns nothing.
 async function transcribe(file) {
+  const data = fs.readFileSync(file).toString('base64');
+  const asr = await generate('gemini-3.5-transcribe', { contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'audio/wav', data } }] }] });
+  const heard = (asr.candidates?.[0]?.content?.parts ?? []).map(p => p.audioTranscription?.text ?? p.text ?? '').join('').trim();
+  if (heard) return heard;
   const json = await generate('gemini-3.5-flash', {
     contents: [{ role: 'user', parts: [
       { text: 'Transcribe this Korean speech verbatim in Hangul. Write numbers and English words the way they are pronounced, in Hangul. Output only the transcript.' },
-      { inlineData: { mimeType: 'audio/wav', data: fs.readFileSync(file).toString('base64') } },
+      { inlineData: { mimeType: 'audio/wav', data } },
     ] }],
     generationConfig: { temperature: 0 },
   });
@@ -973,13 +979,37 @@ function finish(raw, out) {
 
 const cuesFor = (line, file, dur) => cueTimes(splitCaption(line.caption ?? line.tts), dur, pauses(file));
 
+// A take passes at similarity ≥ ACCEPT. Below that a second, independent listener decides: a dropped word shows
+// in both transcripts (3b lost "모든" at 0.931), a one-model mishearing does not (6b: 놓는 heard as 넣는).
+const ACCEPT = 0.95;
+async function secondOpinion(file) {
+  const json = await generate('gemini-3.1-pro-preview', {
+    contents: [{ role: 'user', parts: [
+      { text: 'Transcribe this Korean speech verbatim in Hangul, exactly as spoken — do not correct or complete anything. Write numbers and English words the way they are pronounced, in Hangul. Output only the transcript.' },
+      { inlineData: { mimeType: 'audio/wav', data: fs.readFileSync(file).toString('base64') } },
+    ] }],
+    generationConfig: { temperature: 0 },
+  });
+  return textOf(json).trim();
+}
+async function judge(line, file, heard, sim) {
+  if (sim >= ACCEPT) return { sim, sim2: undefined, heard2: undefined };
+  const heard2 = await secondOpinion(file);
+  const sim2 = similarity(heard2, line.tts);
+  return { sim: Math.max(sim, sim2), sim2, heard2 };
+}
+
 async function produce(line) {
   const out = path.join(voDir, `${line.id}.wav`);
   const key = keyOf(line);
   const prev = byId.get(line.id);
   if (prev && prev.key === key && fs.existsSync(out) && !force.has(line.id)) {
-    byId.set(line.id, { ...prev, cues: cuesFor(line, out, prev.duration) });
-    return `${line.id} cached ${prev.duration.toFixed(2)}s`;
+    const j = prev.sim2 !== undefined || prev.sim >= ACCEPT ? { sim: Math.max(prev.sim, prev.sim2 ?? 0) } : await judge(line, out, prev.heard, prev.sim);
+    if (j.sim >= ACCEPT) {
+      byId.set(line.id, { ...prev, ...(j.sim2 !== undefined ? { sim2: +j.sim2.toFixed(3), heard2: j.heard2 } : {}), cues: cuesFor(line, out, prev.duration) });
+      return `${line.id} cached ${prev.duration.toFixed(2)}s`;
+    }
+    console.log(`${line.id} cached take fails the ${ACCEPT} bar (${j.sim.toFixed(3)}) — regenerating`);
   }
   for (let attempt = 1; attempt <= 3; attempt++) {
     const raw = path.join(voDir, `${line.id}.raw.wav`);
@@ -988,13 +1018,13 @@ async function produce(line) {
     fs.rmSync(raw);
     const dur = duration(out), syl = syllables(line.tts);
     const heard = await transcribe(out);
-    const sim = similarity(heard, line.tts);
     const sane = dur > syl / 9 && dur < syl / 3 + 1.0;
-    console.log(`${line.id} try ${attempt}: ${dur.toFixed(2)}s sim=${sim.toFixed(3)}${sane ? '' : ' (duration out of range)'} :: ${heard}`);
-    if (sim >= 0.9 && sane) {
-      byId.set(line.id, { id: line.id, scene: line.scene, file: `audio/vo/${line.id}.wav`, duration: dur, cues: cuesFor(line, out, dur), key, sim: +sim.toFixed(3), heard });
+    const j = sane ? await judge(line, out, heard, similarity(heard, line.tts)) : { sim: similarity(heard, line.tts) };
+    console.log(`${line.id} try ${attempt}: ${dur.toFixed(2)}s sim=${j.sim.toFixed(3)}${sane ? '' : ' (duration out of range)'} :: ${heard}${j.heard2 ? ` // 2nd: ${j.heard2}` : ''}`);
+    if (j.sim >= ACCEPT && sane) {
+      byId.set(line.id, { id: line.id, scene: line.scene, file: `audio/vo/${line.id}.wav`, duration: dur, cues: cuesFor(line, out, dur), key, sim: +similarity(heard, line.tts).toFixed(3), heard, ...(j.sim2 !== undefined ? { sim2: +j.sim2.toFixed(3), heard2: j.heard2 } : {}) });
       save();
-      return `${line.id} new ${dur.toFixed(2)}s sim=${sim.toFixed(3)}`;
+      return `${line.id} new ${dur.toFixed(2)}s sim=${j.sim.toFixed(3)}`;
     }
   }
   throw new Error(`${line.id}: failed verification 3 times`);
@@ -1146,14 +1176,21 @@ const candidates = {
   m3: 'Upbeat piano pop: bouncy felt piano chords, pizzicato strings, light snaps and a soft kick, warm bass. Friendly, curious, playful but polished.',
 };
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(candidates);
-await Promise.all(ids.map(async id => {
-  const json = await generate('lyria-3.5', { contents: [{ role: 'user', parts: [{ text: `${base} Instrumentation and feel: ${candidates[id]}` }] }] });
-  const a = audioPart(json);
-  if (!a) throw new Error(`${id}: no audio (${textOf(json).slice(0, 200)})`);
-  const file = path.join(dir, `${id}.mp3`);
-  fs.writeFileSync(file, Buffer.from(a.data, 'base64'));
-  console.log(id, a.mimeType, `${duration(file).toFixed(1)}s`);
-}));
+// Lyria occasionally answers STOP with no parts at all; retry those, and keep going if one candidate fails.
+async function make(id) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const json = await generate('lyria-3.5', { contents: [{ role: 'user', parts: [{ text: `${base} Instrumentation and feel: ${candidates[id]}` }] }] });
+    const a = audioPart(json);
+    if (!a) { console.log(`${id} try ${attempt}: no audio (${json.candidates?.[0]?.finishReason ?? 'no candidate'} ${textOf(json).slice(0, 80)})`); continue; }
+    const file = path.join(dir, `${id}.mp3`);
+    fs.writeFileSync(file, Buffer.from(a.data, 'base64'));
+    return `${id} ${a.mimeType} ${duration(file).toFixed(1)}s`;
+  }
+  throw new Error(`${id}: no audio after 3 tries`);
+}
+const results = await Promise.allSettled(ids.map(make));
+results.forEach(r => console.log(r.status === 'fulfilled' ? r.value : `FAILED ${r.reason.message}`));
+if (results.some(r => r.status === 'rejected')) process.exitCode = 1;
 ```
 
 **File: `marketing/video/scripts/music-check.mjs`**

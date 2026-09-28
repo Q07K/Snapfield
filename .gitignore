@@ -22,3 +22,10 @@ android/local.properties
 # OS
 Thumbs.db
 .DS_Store
+
+# Secrets (API keys) — never commit
+secrets.json
+
+# Marketing video (Remotion)
+marketing/video/node_modules/
+marketing/video/out/

@@ -30,6 +30,28 @@ export const yAt = (d: DeviceSpec, z: number) => topZ(d) - z;
 
 type DeviceProps = { spec: DeviceSpec; rise?: number; on?: number; glow?: string; opacity?: number; screenBg?: string; children?: React.ReactNode };
 
+const ghost = 'rgba(255,255,255,0.055)', ghostEdge = 'rgba(255,255,255,0.09)';
+const win = (l: number, t: number, w: number, h: number): React.CSSProperties => ({ position: 'absolute', left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%`, borderRadius: 4, background: ghost, boxShadow: `inset 0 0 0 1px ${ghostEdge}`, borderTop: `6px solid ${ghostEdge}` });
+
+/** Faint desktop furniture so idle screens read as live screens (windows on computers, app tiles on handhelds). */
+const ScreenDecor: React.FC<{ kind: DeviceKind }> = ({ kind }) => {
+  if (kind === 'monitor' || kind === 'laptop') {
+    return (
+      <>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '4%', background: ghost }} />
+        <div style={win(6, 14, 42, 50)} />
+        <div style={win(54, 26, 38, 56)} />
+      </>
+    );
+  }
+  const cols = kind === 'tablet' ? 5 : 3, rows = kind === 'tablet' ? 3 : 5;
+  return (
+    <div style={{ position: 'absolute', inset: '10% 10% 16% 10%', display: 'grid', gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)`, gap: kind === 'tablet' ? 12 : 5 }}>
+      {Array.from({ length: cols * rows }, (_, i) => <div key={i} style={{ borderRadius: kind === 'tablet' ? 8 : 3, background: ghost, boxShadow: `inset 0 0 0 1px ${ghostEdge}` }} />)}
+    </div>
+  );
+};
+
 /** One device with its stand/deck/dock and a glowing screen; children render in screen-local px. */
 export const Device: React.FC<DeviceProps> = ({ spec, rise = 1, on = 1, glow, opacity = 1, screenBg, children }) => {
   const [pw, ph] = panelPx(spec);
@@ -59,6 +81,7 @@ export const Device: React.FC<DeviceProps> = ({ spec, rise = 1, on = 1, glow, op
       )}
       <Panel x={spec.x} y={0} w={pw} h={ph} elev={spec.elev * r} rise={rise} style={{ opacity, borderRadius: spec.radius, background: C.bezel, boxShadow: `inset 0 0 0 1px ${C.bezelEdge}` }}>
         <div style={{ position: 'absolute', inset: spec.bezel, borderRadius: Math.max(4, spec.radius - 6), overflow: 'hidden', background: screenBg ?? `linear-gradient(180deg, ${C.screenTop}, ${C.screenBottom})`, boxShadow: `0 0 0 2px ${alpha(g, 0.35 + 0.65 * on)}, 0 0 ${8 + 22 * on}px ${alpha(g, 0.25 + 0.6 * on)}` }}>
+          <ScreenDecor kind={spec.kind} />
           {children}
         </div>
       </Panel>

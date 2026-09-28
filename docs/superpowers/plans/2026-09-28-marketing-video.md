@@ -3297,3 +3297,20 @@ git commit -m "feat(video): render script with two-pass loudness normalization a
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
+
+---
+
+## Execution notes (2026-09-28)
+
+Deviations made while executing, all verified with stills or logs:
+
+- **Narration verifier** — `gemini-3.5-flash` misheard 1c ("잡아야" → "줘야") three times, so the primary transcriber is the dedicated ASR model `gemini-3.5-transcribe` (answer in `audioTranscription.text`). The bar is 0.95, and a take below it passes only if a second, independent transcription (`gemini-3.1-pro-preview`) clears it: 3b had silently dropped "모든" (both models agreed → regenerated), 6b's "놓는" was one model mishearing (second opinion 1.000 → kept). The duration guard caught the TTS reading the director's notes aloud twice (2b, 3c) and regenerated them. Code blocks in Task 6 are updated to match.
+- **Music** — Lyria occasionally answers `STOP` with no parts; `music.mjs` retries per candidate and uses `allSettled` (Task 8 block updated). Screening picked **m1** (acoustic indie pop): the only candidate both models rated vocals-free with low clash.
+- **Length** — speech 88.4 s, timeline 106.9 s (3207 frames); no timing changes needed.
+- **Cameras** — iso views zoomed in (`isoAll`/`isoCta` 0.6, `isoWide` 0.66, `isoEnter` 0.54), `frontPair` 1.35 (pixel-jump close-up), `frontAll` 1.0 (dimension labels legible); desk depth 560; iso cursors 44 px.
+- **Screens** — `Device` draws faint desktop furniture (windows / app tiles) so idle screens read as live.
+- **Scene 1** — resting glow 0.75. **Scene 3** — grid alpha 0.16 / 0.32.
+- **Scene 4** — OS chips are flat screen-space labels positioned with `project()` (the standing chips were slanted and illegible); tablet and phone share one chip; hub lines 9 px at 0.8 alpha.
+- **Scene 6** — the lifted card's `zIndex` hid the cursor and the seam markers: cursor `zIndex 50`, markers `zIndex 3`, at least two markers with an opacity floor (a single marker blinked out); preset menu 330 px, no wrap.
+- **Scenes 6–7** — content fades out before the cross-fade (scene 7 finishes by `frames − 15`) and scene 7's windows/headline enter after it, so dark-UI transitions dip through the background instead of stacking text.
+- **Scene 8** — zoom 0.58 → 0.66.

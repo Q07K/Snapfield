@@ -38,10 +38,10 @@ const Row: React.FC<{ name: string; ip: string; p: number; connected: boolean }>
   </div>
 );
 
-export const S7Connect: React.FC<SceneProps> = ({ beats, lineFrames }) => {
+export const S7Connect: React.FC<SceneProps> = ({ beats, lineFrames, frames }) => {
   const f = useCurrentFrame();
   const A = (i: number, fr = 0) => at(beats, lineFrames, i, fr);
-  const win = prog(f, 0, 16, easeOut);
+  const win = prog(f, 8, 22, easeOut);
   const rowP = ROWS.map((_, i) => prog(f, A(0, 0.14 + 0.2 * i), A(0, 0.14 + 0.2 * i) + 10, easeBack));
   const click = A(1, 0.04);
   const sheet = prog(f, click + 2, click + 12, easeOut) * (1 - prog(f, A(1, 0.72), A(1, 0.72) + 10));
@@ -59,7 +59,7 @@ export const S7Connect: React.FC<SceneProps> = ({ beats, lineFrames }) => {
   return (
     <AbsoluteFill>
       <Backdrop tone="dark" />
-      <AbsoluteFill style={{ opacity: win }}>
+      <AbsoluteFill style={{ opacity: win * (1 - prog(f, frames - 26, frames - 15)) }}>
         <AbsoluteFill style={{ transformOrigin: `${CTRL.x}px ${CTRL.y + CTRL.h / 2}px`, transform: `translateX(${-80 * split}px) scale(${scale})` }}>
           <AppWindow {...CTRL} tab={0}>
             <div style={{ position: 'absolute', left: 20, right: 20, top: 16, display: 'flex', alignItems: 'center', font: `600 18px ${FONT.body}`, color: C.app.text }}>
@@ -128,7 +128,7 @@ export const S7Connect: React.FC<SceneProps> = ({ beats, lineFrames }) => {
         {f >= A(0, 0.78) && f < click + 8 && <CursorArrow x={lerp(1020, btn[0], cp)} y={lerp(980, btn[1], cp)} size={40} />}
         <Toast title="노트북 연결됨" message="이제 커서를 밀면 노트북으로 넘어가요" p={toast} right={1920 - (CTRL.x + CTRL.w) + 24} bottom={1080 - (CTRL.y + CTRL.h) + 24} />
       </AbsoluteFill>
-      <Headline tone="light" chip="연결 · 보안" lines={['코드 여섯 자리,', '서버 없이 암호화']} size={76} top={48} appear={6} />
+      <Headline tone="light" chip="연결 · 보안" lines={['코드 여섯 자리,', '서버 없이 암호화']} size={76} top={48} appear={18} hide={frames - 26} />
     </AbsoluteFill>
   );
 };

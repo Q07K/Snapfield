@@ -28,7 +28,7 @@ const PRESET: [number, number] = [WIN.x + WIN.w - 20 - 66, WIN.y + 44 + 32];
 const MENU = { x: WIN.x + WIN.w - 20 - 330, y: WIN.y + 108 + 4, w: 330 };
 const HOME_ITEM: [number, number] = [MENU.x + 70, MENU.y + 6 + 44 + 22];
 
-export const S6Canvas: React.FC<SceneProps> = ({ beats, lineFrames }) => {
+export const S6Canvas: React.FC<SceneProps> = ({ beats, lineFrames, frames }) => {
   const f = useCurrentFrame();
   const A = (i: number, fr = 0) => at(beats, lineFrames, i, fr);
   const cam = mixCam(CAM.isoPair, CAM.intoMain, prog(f, 0, 32, easeInOut));
@@ -63,7 +63,7 @@ export const S6Canvas: React.FC<SceneProps> = ({ beats, lineFrames }) => {
           <IsoStage cam={cam}><DeskWorld screenBg={{ main: C.app.bg }} on={{ main: 1 }} /></IsoStage>
         </AbsoluteFill>
       )}
-      <AbsoluteFill style={{ opacity: ui, transform: `scale(${lerp(0.97, 1, ui)})` }}>
+      <AbsoluteFill style={{ opacity: ui * (1 - prog(f, frames - 16, frames - 2)), transform: `scale(${lerp(0.97, 1, ui)})` }}>
         <AppWindow {...WIN} tab={1} right={<PresetButton active={menuOpen} />}>
           <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(180deg, ${C.app.canvasTop}, ${C.app.bg})` }} />
           {ORDER.map(id => { const [x, y] = pos(id); return <CanvasCard key={id} x={x} y={y} w={SIZE[id][0]} h={SIZE[id][1]} kind={KIND[id]} remote={id !== 'main'} label={LABEL[id]} lifted={id === 'laptop' && dragging ? 1 : 0} />; })}
@@ -75,7 +75,7 @@ export const S6Canvas: React.FC<SceneProps> = ({ beats, lineFrames }) => {
         {menuOpen && <PresetMenu x={MENU.x} y={MENU.y} w={MENU.w} p={prog(f, A(2, 0.17), A(2, 0.17) + 6)} hover={f >= A(2, 0.4) ? 1 : -1} />}
         <CursorArrow x={cursor[0]} y={cursor[1]} size={40} />
       </AbsoluteFill>
-      <Headline tone="light" lines={['끌어다 놓으면, 그 자리가 경계']} size={70} top={72} appear={34} />
+      <Headline tone="light" lines={['끌어다 놓으면, 그 자리가 경계']} size={70} top={72} appear={34} hide={frames - 16} />
     </AbsoluteFill>
   );
 };

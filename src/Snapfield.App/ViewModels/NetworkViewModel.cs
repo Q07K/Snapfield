@@ -85,7 +85,20 @@ public sealed class NetworkViewModel : ObservableObject
     public string LocalIps { get; }
 
     private string _receiverPin = "";
-    public string ReceiverPin { get => _receiverPin; private set => SetField(ref _receiverPin, value); }
+    public string ReceiverPin
+    {
+        get => _receiverPin;
+        private set
+        {
+            if (!SetField(ref _receiverPin, value)) return;
+            OnPropertyChanged(nameof(ReceiverPinHead));
+            OnPropertyChanged(nameof(ReceiverPinTail));
+        }
+    }
+
+    /// <summary>The code split 3+3 for the receiver's six digit boxes.</summary>
+    public string ReceiverPinHead => _receiverPin.Length > 3 ? _receiverPin[..3] : _receiverPin;
+    public string ReceiverPinTail => _receiverPin.Length > 3 ? _receiverPin[3..] : "";
 
     /// <summary>Issues a fresh pairing code. Applies from the next handshake on —
     /// an established session keeps running (encryption is per-connection).</summary>

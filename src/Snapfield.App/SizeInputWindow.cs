@@ -23,7 +23,8 @@ public sealed class SizeInputWindow : Window
         SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ResizeMode = ResizeMode.NoResize;
-        Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x22));
+        Background = new SolidColorBrush(Color.FromRgb(0x13, 0x13, 0x1C)); // header surface, under the matching dark caption
+        WindowTheme.UseDarkCaption(this);
 
         _input = new TextBox { FontSize = 16, Padding = new Thickness(6, 4, 6, 4) };
         var ok = new Button { Content = "적용", Padding = new Thickness(16, 5, 16, 5), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
@@ -42,7 +43,7 @@ public sealed class SizeInputWindow : Window
         panel.Children.Add(new TextBlock
         {
             Text = $"이 모니터의 실제 대각선 크기(인치)를 입력하세요.\n현재 인식값: {currentLabel} — EDID가 잘못 보고하는 경우가 있습니다.",
-            Foreground = new SolidColorBrush(Color.FromRgb(0xCC, 0xCC, 0xDD)),
+            Foreground = new SolidColorBrush(Color.FromRgb(0xC7, 0xCA, 0xD9)),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 10),
         });

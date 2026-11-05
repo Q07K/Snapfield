@@ -82,7 +82,7 @@ public sealed class PingOverlayWindow : Window
         Width = SizePx; Height = SizePx; // placeholder; real size set in pixels
 
         var canvas = new Grid();
-        canvas.Children.Add(MakeRing(Color.FromRgb(0x7F, 0x77, 0xDD), 4, beginMs: 0));
+        canvas.Children.Add(MakeRing(Color.FromRgb(0x5B, 0x87, 0xEE), 4, beginMs: 0)); // app accent
         canvas.Children.Add(MakeRing(Colors.White, 2.5, beginMs: 160));
         Content = canvas;
 
@@ -144,9 +144,12 @@ public sealed class SwitcherOverlayWindow : Window
     {
         OverlayNative.Configure(this);
         SizeToContent = SizeToContent.WidthAndHeight;
+        // Same surface, hairline and accent as the main window — it read as another app in purple.
         Content = new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(0xE2, 0x1F, 0x1F, 0x24)),
+            Background = new SolidColorBrush(Color.FromArgb(0xF0, 0x13, 0x13, 0x1C)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0x26, 0x28, 0x3A)),
+            BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(12),
             Padding = new Thickness(8),
             Child = _items,
@@ -164,7 +167,7 @@ public sealed class SwitcherOverlayWindow : Window
             var on = i == selected;
             _items.Children.Add(new Border
             {
-                Background = on ? new SolidColorBrush(Color.FromRgb(0x7F, 0x77, 0xDD)) : Brushes.Transparent,
+                Background = on ? new SolidColorBrush(Color.FromRgb(0x5B, 0x87, 0xEE)) : Brushes.Transparent,
                 CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(18, 9, 18, 9),
                 Margin = new Thickness(2, 0, 2, 0),
@@ -173,7 +176,7 @@ public sealed class SwitcherOverlayWindow : Window
                     Text = names[i],
                     FontSize = 15,
                     FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal,
-                    Foreground = on ? Brushes.White : new SolidColorBrush(Color.FromRgb(0xC9, 0xC9, 0xCE)),
+                    Foreground = on ? Brushes.White : new SolidColorBrush(Color.FromRgb(0xC7, 0xCA, 0xD9)),
                 },
             });
         }

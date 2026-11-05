@@ -26,6 +26,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
         Title = $"Snapfield  (v{v?.ToString(3)})";
+        WindowTheme.UseDarkCaption(this);
 
         _pinDigits = new[] { Pin0, Pin1, Pin2, Pin3, Pin4, Pin5 };
         _pinBoxes = new[] { PinB0, PinB1, PinB2, PinB3, PinB4, PinB5 };

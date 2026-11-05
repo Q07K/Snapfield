@@ -31,17 +31,20 @@
         <!-- top tab buttons (segmented) -->
         <Style x:Key="TabConnect" TargetType="Button" BasedOn="{StaticResource SegmentButton}">
             <Setter Property="Padding" Value="18,9"/>
+            <Setter Property="FontSize" Value="13.5"/>
             <Setter Property="Tag"><Setter.Value><CornerRadius>8,0,0,8</CornerRadius></Setter.Value></Setter>
             <Style.Triggers><DataTrigger Binding="{Binding IsConnect}" Value="True">
                 <Setter Property="Background" Value="{StaticResource Accent}"/><Setter Property="Foreground" Value="White"/></DataTrigger></Style.Triggers>
         </Style>
         <Style x:Key="TabCalibrate" TargetType="Button" BasedOn="{StaticResource SegmentButton}">
             <Setter Property="Padding" Value="18,9"/>
+            <Setter Property="FontSize" Value="13.5"/>
             <Style.Triggers><DataTrigger Binding="{Binding IsCalibrate}" Value="True">
                 <Setter Property="Background" Value="{StaticResource Accent}"/><Setter Property="Foreground" Value="White"/></DataTrigger></Style.Triggers>
         </Style>
         <Style x:Key="TabSettings" TargetType="Button" BasedOn="{StaticResource SegmentButton}">
             <Setter Property="Padding" Value="18,9"/>
+            <Setter Property="FontSize" Value="13.5"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Tag"><Setter.Value><CornerRadius>0,8,8,0</CornerRadius></Setter.Value></Setter>
             <Style.Triggers><DataTrigger Binding="{Binding IsSettings}" Value="True">
@@ -88,6 +91,63 @@
             <Setter Property="Padding" Value="6,1"/>
         </Style>
 
+        <!-- shortcut legend keycap text (inside a KeyCap border) -->
+        <Style x:Key="KeyCapText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#C7CAD9"/>
+        </Style>
+
+        <!-- small count next to a section label (연결된 기기 1 · 기기 추가 3) -->
+        <Style x:Key="CountBadge" TargetType="Border">
+            <Setter Property="Background" Value="#1B1C26"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Hairline}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Padding" Value="7,0"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- settings tab: titled cards of label/description rows with the control on the right -->
+        <Style x:Key="SettingsSection" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#9A9EAD"/>
+            <Setter Property="Margin" Value="2,0,0,8"/>
+        </Style>
+        <Style x:Key="SettingsCard" TargetType="Border">
+            <Setter Property="Background" Value="#161620"/>
+            <Setter Property="BorderBrush" Value="#1E1F2C"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
+        </Style>
+        <Style x:Key="SettingsRow" TargetType="DockPanel">
+            <Setter Property="Margin" Value="16,11"/>
+            <Setter Property="LastChildFill" Value="True"/>
+        </Style>
+        <Style x:Key="SettingsRowDivider" TargetType="Border">
+            <Setter Property="BorderBrush" Value="#1E1F2C"/>
+            <Setter Property="BorderThickness" Value="0,1,0,0"/>
+        </Style>
+        <Style x:Key="SettingsTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="Foreground" Value="{StaticResource cream}"/>
+        </Style>
+        <Style x:Key="SettingsDesc" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource HintFg}"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="SmallButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="5,0,0,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
         <!-- calibration inspector -->
         <Style x:Key="InspectorButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
@@ -97,7 +157,7 @@
         </Style>
         <Style x:Key="InspectorChip" TargetType="Border">
             <Setter Property="CornerRadius" Value="9"/>
-            <Setter Property="Padding" Value="7,1.5"/>
+            <Setter Property="Padding" Value="8,1.5"/>
             <Setter Property="Background" Value="#1B1C26"/>
             <Setter Property="BorderBrush" Value="{StaticResource Hairline}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -145,7 +205,7 @@
                         </Style.Triggers>
                     </Style></Border.Style>
                     <StackPanel Orientation="Horizontal">
-                        <Ellipse Width="7" Height="7" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8" VerticalAlignment="Center">
                             <Ellipse.Style><Style TargetType="Ellipse">
                                 <Setter Property="Fill" Value="#3A3D50"/>
                                 <Style.Triggers>
@@ -154,7 +214,7 @@
                                 </Style.Triggers>
                             </Style></Ellipse.Style>
                         </Ellipse>
-                        <TextBlock Text="{Binding Network.PillText}" FontSize="11.5" VerticalAlignment="Center" Margin="7,0,0,0">
+                        <TextBlock Text="{Binding Network.PillText}" FontSize="12.5" VerticalAlignment="Center" Margin="7,0,0,0">
                             <TextBlock.Style><Style TargetType="TextBlock">
                                 <Setter Property="Foreground" Value="#9A9EAD"/>
                                 <Style.Triggers>
@@ -169,7 +229,7 @@
                                 <Setter Property="Template"><Setter.Value>
                                     <ControlTemplate TargetType="Button">
                                         <Border Background="Transparent" BorderBrush="{StaticResource Hairline}" BorderThickness="1,0,0,0" Padding="8,0,0,0">
-                                            <TextBlock Text="끊기" FontSize="11" Foreground="#B7BBCE" VerticalAlignment="Center"/>
+                                            <TextBlock Text="끊기" FontSize="12" Foreground="#B7BBCE" VerticalAlignment="Center"/>
                                         </Border>
                                     </ControlTemplate>
                                 </Setter.Value></Setter>
@@ -212,7 +272,7 @@
 
                     <Button Grid.Column="0" Style="{StaticResource HalfButton}" Command="{Binding ChooseControllerCommand}"
                             Background="{StaticResource halfLeftIdle}" Tag="{StaticResource halfLeftHover}">
-                        <StackPanel MaxWidth="230">
+                        <StackPanel MaxWidth="320">
                             <Grid HorizontalAlignment="Center">
                                 <StackPanel>
                                     <Border Width="64" Height="42" CornerRadius="6" BorderThickness="2" BorderBrush="#5B87EE">
@@ -224,24 +284,25 @@
                                     <Rectangle Width="9" Height="7" Fill="#2A2F40"/>
                                     <Rectangle Width="26" Height="4" RadiusX="2" RadiusY="2" Fill="#2A2F40"/>
                                 </StackPanel>
-                                <TextBlock Text="🖱️" FontSize="15" Margin="46,14,0,0"/>
+                                <Path Data="{StaticResource IconMouse}" Style="{StaticResource IconPath}" Stroke="#C7CAD9" Fill="#0D1120"
+                                      Margin="54,25,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"/>
                             </Grid>
                             <TextBlock Text="조작 기기" Foreground="{StaticResource cream}" FontSize="17" FontWeight="Bold"
                                        HorizontalAlignment="Center" Margin="0,16,0,5"/>
-                            <TextBlock Text="이 PC의 마우스·키보드로 다른 PC들을 조작" Foreground="#9A9EAD" FontSize="12"
-                                       TextWrapping="Wrap" TextAlignment="Center" MaxWidth="200"/>
+                            <TextBlock Text="이 PC의 마우스·키보드로 다른 PC들을 조작" Foreground="#9A9EAD" FontSize="12.5"
+                                       TextWrapping="Wrap" TextAlignment="Center" MaxWidth="300"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
                                 <Border Style="{StaticResource KeyCap}">
-                                    <TextBlock Text="←" FontFamily="Consolas" FontSize="11" Foreground="#9A9EAD"/>
+                                    <TextBlock Text="←" Style="{StaticResource KeyCapText}"/>
                                 </Border>
-                                <TextBlock Text="또는 클릭" FontSize="11" Foreground="#5B6070" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                <TextBlock Text="또는 클릭" FontSize="12" Foreground="{StaticResource HintFg}" VerticalAlignment="Center" Margin="6,0,0,0"/>
                             </StackPanel>
                         </StackPanel>
                     </Button>
 
                     <Button Grid.Column="1" Style="{StaticResource HalfButton}" Command="{Binding ChooseReceiverCommand}"
                             Background="{StaticResource halfRightIdle}" Tag="{StaticResource halfRightHover}">
-                        <StackPanel MaxWidth="230">
+                        <StackPanel MaxWidth="320">
                             <StackPanel HorizontalAlignment="Center">
                                 <Border Width="64" Height="42" CornerRadius="6" BorderThickness="2" BorderBrush="#EBA956">
                                     <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -254,13 +315,13 @@
                             </StackPanel>
                             <TextBlock Text="수신 기기" Foreground="{StaticResource cream}" FontSize="17" FontWeight="Bold"
                                        HorizontalAlignment="Center" Margin="0,16,0,5"/>
-                            <TextBlock Text="다른 PC의 조작을 받기 — 선택 즉시 대기 시작" Foreground="#9A9EAD" FontSize="12"
-                                       TextWrapping="Wrap" TextAlignment="Center" MaxWidth="200"/>
+                            <TextBlock Text="다른 PC의 조작을 받기 — 선택 즉시 대기 시작" Foreground="#9A9EAD" FontSize="12.5"
+                                       TextWrapping="Wrap" TextAlignment="Center" MaxWidth="300"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
                                 <Border Style="{StaticResource KeyCap}">
-                                    <TextBlock Text="→" FontFamily="Consolas" FontSize="11" Foreground="#9A9EAD"/>
+                                    <TextBlock Text="→" Style="{StaticResource KeyCapText}"/>
                                 </Border>
-                                <TextBlock Text="또는 클릭" FontSize="11" Foreground="#5B6070" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                <TextBlock Text="또는 클릭" FontSize="12" Foreground="{StaticResource HintFg}" VerticalAlignment="Center" Margin="6,0,0,0"/>
                             </StackPanel>
                         </StackPanel>
                     </Button>
@@ -270,7 +331,7 @@
                         <Rectangle Width="1" Fill="{StaticResource Hairline}" HorizontalAlignment="Center"/>
                         <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="#0A0A11"
                                 BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="13" Padding="11,3">
-                            <TextBlock Text="또는" FontSize="11" Foreground="#5B6070"/>
+                            <TextBlock Text="또는" FontSize="12" Foreground="{StaticResource HintFg}"/>
                         </Border>
                     </Grid>
                 </Grid>
@@ -282,13 +343,13 @@
                         <StackPanel DockPanel.Dock="Top">
                         <StackPanel Orientation="Horizontal">
                             <Button Content="← 뒤로" Command="{Binding BackCommand}" Padding="10,5"/>
-                            <TextBlock Text="조작 기기" Foreground="#EAECF6" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                            <TextBlock Text="조작 기기" Foreground="#EAECF6" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0"/>
                         </StackPanel>
 
                         <!-- connected receivers (the hub can hold several at once) -->
                         <StackPanel Visibility="{Binding HasPeers, Converter={StaticResource B2V}}" Margin="0,12,0,0">
                             <!-- one-line cursor strip — the header pill carries the rest -->
-                            <Border CornerRadius="8" Padding="11,6" BorderThickness="1">
+                            <Border CornerRadius="8" Padding="12,7" BorderThickness="1">
                                 <Border.Style><Style TargetType="Border">
                                     <Setter Property="Background" Value="#131A30"/>
                                     <Setter Property="BorderBrush" Value="#2A3A66"/>
@@ -300,26 +361,34 @@
                                     </Style.Triggers>
                                 </Style></Border.Style>
                                 <DockPanel>
-                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" FontSize="10.5" VerticalAlignment="Center">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" FontSize="12" VerticalAlignment="Center">
                                         <TextBlock.Style><Style TargetType="TextBlock">
                                             <Setter Property="Foreground" Value="#8FA8E0"/>
                                             <Style.Triggers><DataTrigger Binding="{Binding PillKind}" Value="Live">
                                                 <Setter Property="Foreground" Value="#E0BE8F"/></DataTrigger></Style.Triggers>
                                         </Style></TextBlock.Style>
                                     </TextBlock>
-                                    <TextBlock Text="{Binding Side}" Foreground="{StaticResource cream}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Side}" Foreground="{StaticResource cream}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
                                 </DockPanel>
                             </Border>
-                            <TextBlock Text="연결된 기기" Foreground="#9A9EAD" FontSize="11.5" Margin="0,12,0,6"/>
+                            <DockPanel Margin="0,14,0,6">
+                                <Button DockPanel.Dock="Right" Content="모두 끊기" Command="{Binding StopCommand}" Style="{StaticResource GhostButton}"/>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="연결된 기기" Foreground="#9A9EAD" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <Border Style="{StaticResource CountBadge}">
+                                        <TextBlock Text="{Binding ConnectedPeerViews.Count}" FontSize="11.5" Foreground="#C7CAD9"/>
+                                    </Border>
+                                </StackPanel>
+                            </DockPanel>
                             <ItemsControl ItemsSource="{Binding ConnectedPeerViews}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <!-- quiet row; hovering reveals rename + single-disconnect -->
-                                        <Border Background="#161620" CornerRadius="8" Padding="11,7" Margin="0,0,0,5" MinHeight="36">
+                                        <Border Background="#161620" CornerRadius="8" Padding="12,8" Margin="0,0,0,6" MinHeight="40">
                                             <DockPanel LastChildFill="False">
                                                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                                                    <TextBlock Text="{Binding Name}" Foreground="#EAECF6" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="{Binding Machine}" Foreground="#5B6070" FontSize="10.5" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Name}" Foreground="#EAECF6" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Machine}" Foreground="{StaticResource HintFg}" FontSize="12.5" Margin="8,0,0,0" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                                     <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
@@ -331,21 +400,44 @@
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style></StackPanel.Style>
-                                                        <Button Content="✎" Click="RenamePeer_Click" ToolTip="별명 지정"
-                                                                Padding="6,2" FontSize="10.5" Cursor="Hand"/>
-                                                        <Button Content="✕" Click="DisconnectPeer_Click" ToolTip="이 기기만 끊기"
-                                                                Padding="6,2" FontSize="10.5" Margin="4,0,0,0" Cursor="Hand" Foreground="#E06A6A"/>
+                                                        <Button Click="RenamePeer_Click" ToolTip="별명 지정" AutomationProperties.Name="별명 지정"
+                                                                Padding="4,3" Cursor="Hand">
+                                                            <Path Data="{StaticResource IconEdit}" Style="{StaticResource IconPath}"/>
+                                                        </Button>
+                                                        <Button Click="DisconnectPeer_Click" ToolTip="이 기기만 끊기" AutomationProperties.Name="이 기기만 끊기"
+                                                                Padding="4,3" Margin="4,0,0,0" Cursor="Hand" Foreground="#E06A6A">
+                                                            <Path Data="{StaticResource IconClose}" Style="{StaticResource IconPath}"/>
+                                                        </Button>
                                                     </StackPanel>
-                                                    <TextBlock Text="● 연결됨" Foreground="#5FCF8A" FontSize="11" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="● 연결됨" Foreground="#5FCF8A" FontSize="12.5" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </DockPanel>
                                         </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock Text="커서를 화면 끝으로 밀어 넘어가세요 · Ctrl+Alt+←→ = 기기 전환 · 원격 조작 중 Ctrl 3번 = 즉시 복귀"
-                                       Foreground="#5B6070" FontSize="11" Margin="0,2,0,0" TextWrapping="Wrap"/>
-                            <Button Content="모두 끊기" Command="{Binding StopCommand}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+
+                            <!-- shortcut legend: keycaps read at a glance where a sentence didn't -->
+                            <Border Background="#10111A" BorderBrush="#1E1F2C" BorderThickness="1" CornerRadius="10" Padding="12,8,12,4" Margin="0,2,0,0">
+                                <WrapPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,20,4">
+                                        <Path Data="{StaticResource IconEdgeArrow}" Style="{StaticResource IconPath}" Stroke="#9A9EAD"/>
+                                        <TextBlock Text="화면 끝으로 밀면 넘어가요" Foreground="#9A9EAD" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,20,4">
+                                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl" Style="{StaticResource KeyCapText}"/></Border>
+                                        <Border Style="{StaticResource KeyCap}" Margin="4,0,0,0"><TextBlock Text="Alt" Style="{StaticResource KeyCapText}"/></Border>
+                                        <Border Style="{StaticResource KeyCap}" Margin="4,0,0,0"><TextBlock Text="←" Style="{StaticResource KeyCapText}"/></Border>
+                                        <Border Style="{StaticResource KeyCap}" Margin="4,0,0,0"><TextBlock Text="→" Style="{StaticResource KeyCapText}"/></Border>
+                                        <TextBlock Text="기기 전환" Foreground="#9A9EAD" FontSize="12.5" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl" Style="{StaticResource KeyCapText}"/></Border>
+                                        <TextBlock Text="× 3" Foreground="#9A9EAD" FontSize="12.5" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="원격에서 바로 복귀" Foreground="#9A9EAD" FontSize="12.5" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </WrapPanel>
+                            </Border>
                         </StackPanel>
                         </StackPanel>
 
@@ -354,51 +446,59 @@
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel Margin="0,0,6,0">
                             <!-- scanning hint until a receiver's beacon arrives -->
-                            <TextBlock Foreground="#5B6070" FontSize="11.5" Margin="0,16,0,0" TextWrapping="Wrap"
+                            <TextBlock Foreground="{StaticResource HintFg}" FontSize="12.5" Margin="0,16,0,0" TextWrapping="Wrap"
                                        Text="같은 네트워크의 수신 기기를 찾는 중…  (상대 PC에서 Snapfield를 켜고 '수신 기기'를 선택하면 나타납니다)"
                                        Visibility="{Binding Scanning, Converter={StaticResource B2V}}"/>
 
                             <!-- ONE add-device list: discovery and history merged by host,
                                  online rows first; connected machines are hidden -->
-                            <TextBlock Text="기기 추가" Foreground="#9A9EAD" FontSize="11.5" Margin="0,16,0,7"
-                                       Visibility="{Binding HasAddDevices, Converter={StaticResource B2V}}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,16,0,7"
+                                        Visibility="{Binding HasAddDevices, Converter={StaticResource B2V}}">
+                                <TextBlock Text="기기 추가" Foreground="#9A9EAD" FontSize="12.5" VerticalAlignment="Center"/>
+                                <Border Style="{StaticResource CountBadge}">
+                                    <TextBlock Text="{Binding AddDevices.Count}" FontSize="11.5" Foreground="#C7CAD9"/>
+                                </Border>
+                            </StackPanel>
                             <ItemsControl ItemsSource="{Binding AddDevices}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Button Command="{Binding DataContext.AddDeviceCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                CommandParameter="{Binding}">
-                                            <Button.Style><Style TargetType="Button" BasedOn="{StaticResource RecentRow}">
-                                                <Style.Triggers><DataTrigger Binding="{Binding Online}" Value="False">
-                                                    <Setter Property="Opacity" Value="0.72"/></DataTrigger></Style.Triggers>
-                                            </Style></Button.Style>
+                                                CommandParameter="{Binding}" Style="{StaticResource RecentRow}">
                                             <DockPanel LastChildFill="False">
                                                 <StackPanel DockPanel.Dock="Left">
-                                                    <TextBlock Text="{Binding Name}" Foreground="#EAECF6" FontWeight="SemiBold" FontSize="13"/>
-                                                    <TextBlock Text="{Binding HostPort}" Foreground="#7E8296" FontSize="11" Margin="0,3,0,0"/>
+                                                    <!-- offline rows dim the name only; fading the whole row dropped the host line below 4.5:1 -->
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14">
+                                                        <TextBlock.Style><Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="#EAECF6"/>
+                                                            <Style.Triggers><DataTrigger Binding="{Binding Online}" Value="False">
+                                                                <Setter Property="Foreground" Value="#B7BBCE"/></DataTrigger></Style.Triggers>
+                                                        </Style></TextBlock.Style>
+                                                    </TextBlock>
+                                                    <TextBlock Text="{Binding HostPort}" Foreground="{StaticResource HintFg}" FontSize="12.5" Margin="0,2,0,0"/>
                                                 </StackPanel>
                                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock FontSize="11" VerticalAlignment="Center">
+                                                    <TextBlock FontSize="12.5" VerticalAlignment="Center">
                                                         <TextBlock.Style><Style TargetType="TextBlock">
-                                                            <Setter Property="Text" Value="오프라인"/>
-                                                            <Setter Property="Foreground" Value="#5B6070"/>
+                                                            <Setter Property="Text" Value="○ 오프라인"/>
+                                                            <Setter Property="Foreground" Value="{StaticResource HintFg}"/>
                                                             <Style.Triggers><DataTrigger Binding="{Binding Online}" Value="True">
                                                                 <Setter Property="Text" Value="● 온라인"/>
                                                                 <Setter Property="Foreground" Value="#5FCF8A"/></DataTrigger></Style.Triggers>
                                                         </Style></TextBlock.Style>
                                                     </TextBlock>
-                                                    <TextBlock Text="{Binding ActionText}" Foreground="#5B87EE" FontWeight="SemiBold" FontSize="12.5"
-                                                               VerticalAlignment="Center" Margin="14,0,0,0"/>
+                                                    <TextBlock Text="{Binding ActionText}" Foreground="#6D95F0" FontWeight="SemiBold" FontSize="13.5"
+                                                               VerticalAlignment="Center" Margin="16,0,0,0"/>
                                                 </StackPanel>
                                             </DockPanel>
                                         </Button>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock Text="아직 추가할 기기가 없어요. 상대 PC에서 수신 기기를 켜거나, IP로 직접 연결하세요." Foreground="#7E8296" FontSize="12"
+                            <TextBlock Text="아직 추가할 기기가 없어요. 상대 PC에서 수신 기기를 켜거나, IP로 직접 연결하세요." Foreground="{StaticResource HintFg}" FontSize="12.5"
                                        Margin="0,18,0,14" TextAlignment="Center" TextWrapping="Wrap" Visibility="{Binding NoAddDevices, Converter={StaticResource B2V}}"/>
                             <Button Content="＋ 새 기기 연결" Command="{Binding ShowNewFormCommand}" Style="{StaticResource PrimaryButton}"
-                                    HorizontalAlignment="Left" Margin="0,10,0,0"/>
-                            <TextBlock Text="{Binding Status}" Foreground="#7E8296" TextWrapping="Wrap" FontSize="11" Margin="0,12,0,0"/>
+                                    HorizontalAlignment="Left" Margin="0,10,0,0" FontSize="13.5"/>
+                            <TextBlock Text="{Binding Status}" Foreground="{StaticResource HintFg}" TextWrapping="Wrap" FontSize="12" Margin="0,12,0,0"/>
                         </StackPanel>
                         </ScrollViewer>
                     </DockPanel>
@@ -407,40 +507,63 @@
                     <StackPanel Visibility="{Binding IsReceiverPage, Converter={StaticResource B2V}}">
                         <StackPanel Orientation="Horizontal">
                             <Button Content="← 뒤로" Command="{Binding BackCommand}" Padding="10,5"/>
-                            <TextBlock Text="수신 기기" Foreground="#EAECF6" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                            <TextBlock Text="수신 기기" Foreground="#EAECF6" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0"/>
                         </StackPanel>
                         <StackPanel Visibility="{Binding IsIdle, Converter={StaticResource B2V}}" Margin="0,16,0,0">
                             <Border Background="#161620" CornerRadius="12" Padding="16">
                                 <StackPanel>
-                                    <TextBlock Text="이 PC의 IP (조작 기기에서 입력)" Foreground="#9A9EAD" FontSize="11.5"/>
+                                    <TextBlock Text="이 PC의 IP (조작 기기에서 입력)" Foreground="#9A9EAD" FontSize="12.5"/>
                                     <TextBlock Text="{Binding LocalIps, Mode=OneWay}" Foreground="#EBB257" FontSize="20" FontWeight="Bold" Margin="0,4,0,0" TextWrapping="Wrap"/>
-                                    <TextBlock Text="연결 코드" Foreground="#9A9EAD" FontSize="11.5" Margin="0,12,0,0"/>
+                                    <TextBlock Text="연결 코드" Foreground="#9A9EAD" FontSize="12.5" Margin="0,12,0,0"/>
                                     <TextBlock Text="{Binding ReceiverPin, Mode=OneWay}" Foreground="#5FCF8A" FontSize="30" FontWeight="Bold" FontFamily="Consolas" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Border>
                             <Button Content="대기 시작" Command="{Binding ListenCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Width="130" Margin="0,14,0,0"/>
                         </StackPanel>
-                        <StackPanel Visibility="{Binding IsWaiting, Converter={StaticResource B2V}}" Margin="0,20,0,0" HorizontalAlignment="Center">
-                            <Grid Width="90" Height="90" HorizontalAlignment="Center">
-                                <Ellipse Width="90" Height="90" Fill="#5FCF8A" Opacity="0.28">
-                                    <Ellipse.RenderTransform><ScaleTransform x:Name="pulseT" CenterX="45" CenterY="45" ScaleX="0.6" ScaleY="0.6"/></Ellipse.RenderTransform>
-                                    <Ellipse.Triggers>
-                                        <EventTrigger RoutedEvent="Ellipse.Loaded">
-                                            <BeginStoryboard><Storyboard RepeatBehavior="Forever">
-                                                <DoubleAnimation Storyboard.TargetName="pulseT" Storyboard.TargetProperty="ScaleX" From="0.55" To="1" Duration="0:0:1.4" AutoReverse="True"/>
-                                                <DoubleAnimation Storyboard.TargetName="pulseT" Storyboard.TargetProperty="ScaleY" From="0.55" To="1" Duration="0:0:1.4" AutoReverse="True"/>
-                                            </Storyboard></BeginStoryboard>
-                                        </EventTrigger>
-                                    </Ellipse.Triggers>
-                                </Ellipse>
-                                <Ellipse Width="14" Height="14" Fill="#5FCF8A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Grid>
-                            <TextBlock Text="연결 대기 중…" Foreground="#EAECF6" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,0"/>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
-                                <TextBlock Text="{Binding LocalIps, Mode=OneWay}" Foreground="#EBB257" FontWeight="Bold" FontFamily="Consolas" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding ReceiverPin, Mode=OneWay}" Foreground="#5FCF8A" FontWeight="Bold" FontFamily="Consolas" FontSize="16" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                        <!-- waiting: the code is what the other PC's user reads across the desk, so it
+                             leads — drawn as the same six boxes the controller types into -->
+                        <StackPanel Visibility="{Binding IsWaiting, Converter={StaticResource B2V}}" Margin="0,36,0,0" HorizontalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Grid Width="22" Height="22" VerticalAlignment="Center">
+                                    <Ellipse Width="22" Height="22" Fill="#5FCF8A" Opacity="0.28">
+                                        <Ellipse.RenderTransform><ScaleTransform x:Name="pulseT" CenterX="11" CenterY="11" ScaleX="0.6" ScaleY="0.6"/></Ellipse.RenderTransform>
+                                        <Ellipse.Triggers>
+                                            <EventTrigger RoutedEvent="Ellipse.Loaded">
+                                                <BeginStoryboard><Storyboard RepeatBehavior="Forever">
+                                                    <DoubleAnimation Storyboard.TargetName="pulseT" Storyboard.TargetProperty="ScaleX" From="0.55" To="1" Duration="0:0:1.4" AutoReverse="True"/>
+                                                    <DoubleAnimation Storyboard.TargetName="pulseT" Storyboard.TargetProperty="ScaleY" From="0.55" To="1" Duration="0:0:1.4" AutoReverse="True"/>
+                                                </Storyboard></BeginStoryboard>
+                                            </EventTrigger>
+                                        </Ellipse.Triggers>
+                                    </Ellipse>
+                                    <Ellipse Width="10" Height="10" Fill="#5FCF8A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock Text="연결 대기 중" Foreground="#EAECF6" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                <TextBlock Text="{Binding MachineName, StringFormat='· 이 PC: {0}'}" Foreground="{StaticResource HintFg}" FontSize="13"
+                                           VerticalAlignment="Center" Margin="8,0,0,0"/>
                             </StackPanel>
-                            <Button Content="중지" Command="{Binding StopCommand}" HorizontalAlignment="Center" Margin="0,16,0,0"/>
+                            <TextBlock Text="조작 기기에서 이 6자리를 입력하세요" Foreground="#9A9EAD" FontSize="13" HorizontalAlignment="Center" Margin="0,26,0,0"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+                                <StackPanel.Resources>
+                                    <DataTemplate x:Key="PinDigit">
+                                        <Border Width="58" Height="72" Margin="5,0" CornerRadius="12" Background="#10111A"
+                                                BorderBrush="#274434" BorderThickness="1.5">
+                                            <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="36" FontWeight="Bold" Foreground="#5FCF8A"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </DataTemplate>
+                                    <ItemsPanelTemplate x:Key="PinRow"><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                                </StackPanel.Resources>
+                                <!-- a string is a list of its characters: three boxes per half -->
+                                <ItemsControl ItemsSource="{Binding ReceiverPinHead}" ItemTemplate="{StaticResource PinDigit}" ItemsPanel="{StaticResource PinRow}"/>
+                                <ItemsControl ItemsSource="{Binding ReceiverPinTail}" ItemTemplate="{StaticResource PinDigit}" ItemsPanel="{StaticResource PinRow}" Margin="12,0,0,0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
+                                <TextBlock Text="IP" Foreground="#9A9EAD" FontSize="12.5" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding LocalIps, Mode=OneWay}" Foreground="#EBB257" FontWeight="SemiBold" FontFamily="Consolas" FontSize="14"
+                                           VerticalAlignment="Center" Margin="10,0,0,0"/>
+                            </StackPanel>
+                            <Button Content="중지" Command="{Binding StopCommand}" HorizontalAlignment="Center" Padding="16,7" Margin="0,22,0,0"/>
                         </StackPanel>
                         <StackPanel Visibility="{Binding IsBeingControlled, Converter={StaticResource B2V}}" Margin="0,20,0,0">
                             <Border CornerRadius="12" Padding="16" Background="{Binding SideBrush}">
@@ -451,7 +574,7 @@
                             </Border>
                             <Button Content="중지" Command="{Binding StopCommand}" HorizontalAlignment="Center" Margin="0,14,0,0"/>
                         </StackPanel>
-                        <TextBlock Text="{Binding Status}" Foreground="#7E8296" TextWrapping="Wrap" FontSize="11" Margin="0,14,0,0"/>
+                        <TextBlock Text="{Binding Status}" Foreground="{StaticResource HintFg}" TextWrapping="Wrap" FontSize="12" Margin="0,14,0,0"/>
                     </StackPanel>
 
                     <!-- new-connection bottom sheet -->
@@ -463,15 +586,15 @@
                                 BorderThickness="1,1,0,0" CornerRadius="18,18,0,0" Padding="20,14,20,20">
                             <StackPanel>
                                 <Border Width="38" Height="4" CornerRadius="2" Background="#3A3D50" Margin="0,0,0,14"/>
-                                <TextBlock Text="새 기기 연결" Foreground="#EAECF6" FontSize="15" FontWeight="Bold" Margin="0,0,0,14"/>
-                                <TextBlock Text="상대(수신) PC의 IP" Foreground="#9A9EAD" FontSize="11.5" Margin="0,0,0,5"/>
+                                <TextBlock Text="새 기기 연결" Foreground="#EAECF6" FontSize="16" FontWeight="Bold" Margin="0,0,0,14"/>
+                                <TextBlock Text="상대(수신) PC의 IP" Foreground="#9A9EAD" FontSize="12.5" Margin="0,0,0,5"/>
                                 <TextBox x:Name="HostBox" Text="{Binding RemoteHost, UpdateSourceTrigger=PropertyChanged}" FontSize="14"/>
 
                                 <!-- pin: six boxes, but ONE invisible TextBox drives them — the
                                      active-box highlight advances as you type (looks and feels
                                      like focus moving) without real focus juggling, so paste,
                                      backspace, and IME edge cases just work -->
-                                <TextBlock Text="연결 코드" Foreground="#9A9EAD" FontSize="11.5" Margin="0,14,0,7"/>
+                                <TextBlock Text="연결 코드" Foreground="#9A9EAD" FontSize="12.5" Margin="0,14,0,7"/>
                                 <Grid HorizontalAlignment="Left" Cursor="IBeam">
                                     <StackPanel Orientation="Horizontal">
                                         <Border x:Name="PinB0" Width="42" Height="50" CornerRadius="9" Background="#10111A" BorderThickness="1.5" BorderBrush="#262838" Margin="0,0,8,0">
@@ -501,17 +624,17 @@
                                 </Grid>
                                 <StackPanel Orientation="Horizontal" Margin="0,9,0,0"
                                             Visibility="{Binding PinError, Converter={StaticResource B2V}}">
-                                    <TextBlock Text="✕" Foreground="#E06A6A" FontSize="12" Margin="0,0,6,0"/>
-                                    <TextBlock Foreground="#E06A6A" FontSize="12" TextWrapping="Wrap" MaxWidth="380">
+                                    <Path Data="{StaticResource IconClose}" Style="{StaticResource IconPath}" Stroke="#E06A6A" Margin="0,0,5,0" VerticalAlignment="Top"/>
+                                    <TextBlock Foreground="#E06A6A" FontSize="12.5" TextWrapping="Wrap" MaxWidth="380">
                                         <Run Text="{Binding PinErrorText, Mode=OneWay}"/><Run Text=" 수신 PC 화면의 초록 숫자를 다시 확인하세요."/>
                                     </TextBlock>
                                 </StackPanel>
                                 <TextBlock Text="수신 PC 화면의 초록 숫자 6자리 · 다 입력하면 자동으로 연결합니다"
-                                           Foreground="#5B6070" FontSize="10.5" Margin="0,8,0,0"/>
+                                           Foreground="{StaticResource HintFg}" FontSize="12" Margin="0,8,0,0"/>
                                 <Button Content="고급 · 포트 설정 ▾" Command="{Binding ToggleAdvancedCommand}" HorizontalAlignment="Left"
-                                        Margin="0,12,0,0" Padding="0,4" Background="Transparent" BorderThickness="0" Foreground="#7E8296" FontSize="11.5"/>
+                                        Margin="0,12,0,0" Padding="0,4" Background="Transparent" BorderThickness="0" Foreground="{StaticResource HintFg}" FontSize="12.5"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0" Visibility="{Binding ShowAdvanced, Converter={StaticResource B2V}}">
-                                    <TextBlock Text="포트" Foreground="#9A9EAD" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock Text="포트" Foreground="#9A9EAD" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                     <TextBox Text="{Binding Port}" Width="90"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
@@ -533,46 +656,50 @@
                                 Visibility="{Binding IsEditable, Converter={StaticResource B2V}}"/>
                         <Button DockPanel.Dock="Left" Content="프리셋 ▾" Click="PresetMenu_Click" Margin="7,0,0,0"
                                 Visibility="{Binding IsEditable, Converter={StaticResource B2V}}"/>
-                        <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="11" Margin="12,0,0,0">
+                        <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="12" Margin="12,0,0,0">
                             <TextBlock.Style><Style TargetType="TextBlock">
                                 <Setter Property="Visibility" Value="Collapsed"/>
                                 <Style.Triggers><DataTrigger Binding="{Binding SeamsVisible}" Value="True">
                                     <Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
                             </Style></TextBlock.Style>
-                            <Run Text="‹·›" FontFamily="Consolas" FontWeight="Bold" Foreground="#5FCF8A"/><Run Text=" 커서 통과 구간" Foreground="#5B6070"/>
-                            <Run Text="   ✕" Foreground="#E06A6A"/><Run Text=" 상대 화면 밖" Foreground="#5B6070"/>
+                            <Run Text="‹·›" FontFamily="Consolas" FontWeight="Bold" Foreground="#5FCF8A"/><Run Text=" 커서 통과 구간" Foreground="{StaticResource HintFg}"/>
+                            <Run Text="   ✕" Foreground="#E06A6A"/><Run Text=" 상대 화면 밖" Foreground="{StaticResource HintFg}"/>
                         </TextBlock>
-                        <TextBlock DockPanel.Dock="Left" Text="휠 = 확대 · 드래그하면 통과 구간 표시" Foreground="#3F4354"
-                                   FontSize="11" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <TextBlock DockPanel.Dock="Left" Text="휠 = 확대 · 드래그하면 통과 구간 표시" Foreground="{StaticResource HintFg}"
+                                   FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0">
                             <TextBlock.Style><Style TargetType="TextBlock">
                                 <Setter Property="Visibility" Value="Visible"/>
                                 <Style.Triggers><DataTrigger Binding="{Binding SeamsVisible}" Value="True">
                                     <Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
                             </Style></TextBlock.Style>
                         </TextBlock>
-                        <TextBlock DockPanel.Dock="Left" Text="{Binding ZoomText}" Foreground="#9A9EAD" FontSize="11"
+                        <TextBlock DockPanel.Dock="Left" Text="{Binding ZoomText}" Foreground="#9A9EAD" FontSize="12"
                                    VerticalAlignment="Center" Margin="14,0,0,0"
                                    Visibility="{Binding IsZoomed, Converter={StaticResource B2V}}"/>
                         <Button DockPanel.Dock="Left" Content="화면에 맞추기" Command="{Binding ResetViewCommand}"
-                                Margin="7,0,0,0" Padding="9,3" FontSize="11"
+                                Margin="7,0,0,0" Padding="9,3" FontSize="12"
                                 Visibility="{Binding IsZoomed, Converter={StaticResource B2V}}"/>
-                        <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="11.5"
-                                   Foreground="{StaticResource creamDim}"
-                                   Text="🔒 조작 기기에서 관리하는 배치입니다 (읽기 전용)"
-                                   Visibility="{Binding IsReadOnly, Converter={StaticResource B2V}}"/>
+                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center"
+                                    TextElement.Foreground="{StaticResource creamDim}"
+                                    Visibility="{Binding IsReadOnly, Converter={StaticResource B2V}}">
+                            <Path Data="{StaticResource IconLock}" Style="{StaticResource IconPath}"/>
+                            <TextBlock Text="조작 기기에서 관리하는 배치입니다 (읽기 전용)" FontSize="12.5" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                        </StackPanel>
                         <TextBlock DockPanel.Dock="Right" Text="{Binding StatusText}" Foreground="{StaticResource creamDim}"
-                                   VerticalAlignment="Center" FontSize="11.5"/>
+                                   VerticalAlignment="Center" FontSize="12.5"/>
                     </DockPanel>
                 </Border>
                 <!-- inspector: opens on selection, surfaces the right-click-only actions -->
-                <Border DockPanel.Dock="Right" Width="212" Background="#161620"
+                <Border DockPanel.Dock="Right" Width="236" Background="#161620"
                         BorderBrush="{StaticResource Hairline}" BorderThickness="1,0,0,0"
                         Visibility="{Binding HasSelection, Converter={StaticResource B2V}}">
                     <StackPanel Margin="14,12" DataContext="{Binding SelectedMonitor}">
                         <DockPanel>
-                            <Button DockPanel.Dock="Right" Content="✕" Padding="7,3" FontSize="10" VerticalAlignment="Top"
-                                    Command="{Binding DataContext.ClearSelectionCommand, ElementName=CalibrationRoot}"/>
-                            <TextBlock Text="{Binding DisplayName}" Foreground="{StaticResource cream}" FontSize="13.5"
+                            <Button DockPanel.Dock="Right" Padding="3" VerticalAlignment="Top" ToolTip="선택 해제" AutomationProperties.Name="선택 해제"
+                                    Command="{Binding DataContext.ClearSelectionCommand, ElementName=CalibrationRoot}">
+                                <Path Data="{StaticResource IconClose}" Style="{StaticResource IconPath}"/>
+                            </Button>
+                            <TextBlock Text="{Binding DisplayName}" Foreground="{StaticResource cream}" FontSize="14.5"
                                        FontWeight="Bold" TextWrapping="Wrap" VerticalAlignment="Center"/>
                         </DockPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,8,0,11">
@@ -582,10 +709,10 @@
                                     <Style.Triggers><DataTrigger Binding="{Binding IsRemote}" Value="True">
                                         <Setter Property="Foreground" Value="#F2D5A5"/></DataTrigger></Style.Triggers>
                                 </Style></Border.Resources>
-                                <TextBlock Text="{Binding MachineLabel}" FontSize="9.5"/>
+                                <TextBlock Text="{Binding MachineLabel}" FontSize="11"/>
                             </Border>
                             <Border Style="{StaticResource InspectorChip}">
-                                <TextBlock FontSize="9.5" Foreground="#9A9EAD">
+                                <TextBlock FontSize="11" Foreground="#9A9EAD">
                                     <TextBlock.Style><Style TargetType="TextBlock">
                                         <Setter Property="Text" Value="로컬"/>
                                         <Style.Triggers><DataTrigger Binding="{Binding IsRemote}" Value="True">
@@ -594,34 +721,44 @@
                                 </TextBlock>
                             </Border>
                             <Border Style="{StaticResource InspectorChip}">
-                                <TextBlock Text="{Binding KindLabel}" FontSize="9.5" Foreground="#9A9EAD"/>
+                                <TextBlock Text="{Binding KindLabel}" FontSize="11" Foreground="#9A9EAD"/>
                             </Border>
                         </StackPanel>
                         <Border Style="{StaticResource InspectorKv}">
                             <DockPanel>
-                                <TextBlock Text="해상도" Foreground="#9A9EAD" FontSize="11.5"/>
-                                <TextBlock Text="{Binding ResolutionText}" HorizontalAlignment="Right" Foreground="{StaticResource cream}" FontFamily="Consolas" FontSize="11.5"/>
+                                <TextBlock Text="해상도" Foreground="#9A9EAD" FontSize="12.5"/>
+                                <TextBlock Text="{Binding ResolutionText}" HorizontalAlignment="Right" Foreground="{StaticResource cream}" FontFamily="Consolas" FontSize="12.5"/>
                             </DockPanel>
                         </Border>
                         <Border Style="{StaticResource InspectorKv}">
                             <DockPanel>
-                                <TextBlock Text="실측 크기" Foreground="#9A9EAD" FontSize="11.5"/>
-                                <TextBlock Text="{Binding PhysicalText}" HorizontalAlignment="Right" Foreground="{StaticResource cream}" FontFamily="Consolas" FontSize="11.5"/>
+                                <TextBlock Text="실측 크기" Foreground="#9A9EAD" FontSize="12.5"/>
+                                <TextBlock Text="{Binding PhysicalText}" HorizontalAlignment="Right" Foreground="{StaticResource cream}" FontFamily="Consolas" FontSize="12.5"/>
                             </DockPanel>
                         </Border>
                         <Border Style="{StaticResource InspectorKv}">
                             <DockPanel>
-                                <TextBlock Text="대각선" Foreground="#9A9EAD" FontSize="11.5"/>
-                                <TextBlock Text="{Binding DiagonalText}" HorizontalAlignment="Right" Foreground="{StaticResource cream}" FontFamily="Consolas" FontSize="11.5"/>
+                                <TextBlock Text="대각선" Foreground="#9A9EAD" FontSize="12.5"/>
+                                <TextBlock Text="{Binding DiagonalText}" HorizontalAlignment="Right" Foreground="{StaticResource cream}" FontFamily="Consolas" FontSize="12.5"/>
                             </DockPanel>
                         </Border>
-                        <Button Content="📐 실제 크기 보정 (인치)…" Style="{StaticResource InspectorButton}" Margin="0,13,0,0"
+                        <Button Style="{StaticResource InspectorButton}" Margin="0,13,0,0"
                                 Click="ResizeMonitor_Click"
-                                IsEnabled="{Binding DataContext.IsEditable, ElementName=CalibrationRoot}"/>
-                        <Button Content="💻 기기 종류 전환" Style="{StaticResource InspectorButton}"
+                                IsEnabled="{Binding DataContext.IsEditable, ElementName=CalibrationRoot}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconRuler}" Style="{StaticResource IconPath}"/>
+                                <TextBlock Text="실제 크기 보정 (인치)…" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource InspectorButton}"
                                 Click="ToggleKind_Click" ToolTip="모니터 → 노트북 → 스마트폰 → 태블릿 순환"
-                                IsEnabled="{Binding DataContext.IsEditable, ElementName=CalibrationRoot}"/>
-                        <Button Content="🗑 평면에서 제거" Click="RemoveMonitor_Click" ToolTipService.ShowOnDisabled="True">
+                                IsEnabled="{Binding DataContext.IsEditable, ElementName=CalibrationRoot}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconDevices}" Style="{StaticResource IconPath}"/>
+                                <TextBlock Text="기기 종류 전환" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Click="RemoveMonitor_Click" ToolTipService.ShowOnDisabled="True">
                             <Button.Style><Style TargetType="Button" BasedOn="{StaticResource InspectorButton}">
                                 <Setter Property="IsEnabled" Value="False"/>
                                 <Setter Property="ToolTip" Value="로컬 모니터는 제거할 수 없어요 (실제 연결된 화면)"/>
@@ -636,9 +773,13 @@
                                     </MultiDataTrigger>
                                 </Style.Triggers>
                             </Style></Button.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconTrash}" Style="{StaticResource IconPath}"/>
+                                <TextBlock Text="평면에서 제거" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
                         </Button>
                         <TextBlock Text="화면 크기가 실물과 다르면 경계에서 커서가 걸릴 수 있어요. 모니터의 대각선 인치를 알면 '실제 크기 보정'으로 맞추세요."
-                                   Foreground="#5B6070" FontSize="10" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                   Foreground="{StaticResource HintFg}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"/>
                     </StackPanel>
                 </Border>
                 <Grid ClipToBounds="True" MouseWheel="Canvas_MouseWheel">
@@ -792,43 +933,133 @@
             <!-- ═══════════ TAB · 설정 (settings) ═══════════ -->
             <ScrollViewer DataContext="{Binding Settings}" VerticalScrollBarVisibility="Auto"
                           Visibility="{Binding DataContext.IsSettings, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource B2V}}">
-                <StackPanel Margin="24,20" MaxWidth="460" HorizontalAlignment="Left">
-                    <TextBlock Text="시작" Foreground="#9A9EAD" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                    <CheckBox Content="로그인 시 자동 실행" IsChecked="{Binding AutoStart}" Foreground="{StaticResource cream}" Margin="0,0,0,10"/>
-                    <CheckBox Content="실행 시 마지막 연결 자동 복원" IsChecked="{Binding RestoreOnLaunch}" Foreground="{StaticResource cream}"/>
-
-                    <TextBlock Text="입력" Foreground="#9A9EAD" FontSize="11" FontWeight="SemiBold" Margin="0,22,0,8"/>
-                    <TextBlock Text="상대 PC에서의 커서 속도" Foreground="{StaticResource creamDim}" FontSize="12.5" Margin="0,0,0,4"/>
-                    <Slider Minimum="0.25" Maximum="3.0" Value="{Binding Sensitivity}" TickFrequency="0.25" IsSnapToTickEnabled="True" Width="260" HorizontalAlignment="Left"/>
-
-                    <TextBlock Text="이 PC 정보" Foreground="#9A9EAD" FontSize="11" FontWeight="SemiBold" Margin="0,22,0,8"/>
-                    <Border Background="#161620" CornerRadius="10" Padding="14" HorizontalAlignment="Left">
+                <!-- titled cards: each row says what the setting does; the control sits on the right -->
+                <StackPanel Margin="24,18,24,4" MaxWidth="760">
+                    <TextBlock Text="시작" Style="{StaticResource SettingsSection}"/>
+                    <Border Style="{StaticResource SettingsCard}">
                         <StackPanel>
-                            <TextBlock Foreground="#9A9EAD" FontSize="11.5">
-                                <Run Text="기기 이름: "/><Run Text="{Binding MachineName, Mode=OneWay}" Foreground="#EAECF6" FontWeight="SemiBold"/>
-                            </TextBlock>
-                            <TextBlock Text="연결 코드 (상대가 나를 조작할 때 입력)" Foreground="#9A9EAD" FontSize="11.5" Margin="0,10,0,2"/>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding PinDisplay, Mode=OneWay}" Foreground="#5FCF8A" FontSize="24" FontWeight="Bold" FontFamily="Consolas" VerticalAlignment="Center"/>
-                                <Button Command="{Binding CopyPinCommand}" Content="복사" Padding="9,3" FontSize="11" Margin="12,0,0,0" VerticalAlignment="Center"/>
-                                <Button Command="{Binding TogglePinCommand}" Padding="9,3" FontSize="11" Margin="5,0,0,0" VerticalAlignment="Center">
-                                    <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                        <Setter Property="Content" Value="가리기"/>
-                                        <Style.Triggers><DataTrigger Binding="{Binding PinHidden}" Value="True">
-                                            <Setter Property="Content" Value="보이기"/></DataTrigger></Style.Triggers>
-                                    </Style></Button.Style>
-                                </Button>
-                                <Button Command="{Binding RegeneratePinCommand}" Content="재발급…" Padding="9,3" FontSize="11" Margin="5,0,0,0" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <TextBlock Foreground="#5B6070" FontSize="10.5" Margin="0,7,0,0" TextWrapping="Wrap" MaxWidth="380"
-                                       Text="코드가 노출됐다면 재발급하세요 — 새 코드는 다음 연결부터 적용되고, 이미 연결된 기기는 끊기지 않습니다."/>
-                            <TextBlock Text="{Binding PinNote}" Foreground="#9DB4E8" FontSize="10.5" Margin="0,4,0,0"/>
+                            <DockPanel Style="{StaticResource SettingsRow}">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoStart}"
+                                          AutomationProperties.Name="로그인 시 자동 실행" Margin="16,0,0,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="로그인 시 자동 실행" Style="{StaticResource SettingsTitle}"/>
+                                    <TextBlock Text="Windows에 로그인하면 Snapfield를 자동으로 실행해요" Style="{StaticResource SettingsDesc}"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <Border Style="{StaticResource SettingsRowDivider}">
+                                <DockPanel Style="{StaticResource SettingsRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RestoreOnLaunch}"
+                                              AutomationProperties.Name="실행 시 마지막 연결 자동 복원" Margin="16,0,0,0"/>
+                                    <StackPanel>
+                                        <TextBlock Text="실행 시 마지막 연결 자동 복원" Style="{StaticResource SettingsTitle}"/>
+                                        <TextBlock Text="마지막으로 쓰던 역할과 연결을 다시 열어요" Style="{StaticResource SettingsDesc}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Text="네트워크" Foreground="#9A9EAD" FontSize="11" FontWeight="SemiBold" Margin="0,22,0,8"/>
-                    <Button Content="방화벽 규칙 등록" Command="{Binding RegisterFirewallCommand}" HorizontalAlignment="Left"/>
-                    <TextBlock Text="{Binding FirewallStatus}" Foreground="#7E8296" FontSize="11" Margin="0,7,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Text="입력" Style="{StaticResource SettingsSection}"/>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <DockPanel Style="{StaticResource SettingsRow}">
+                            <Border DockPanel.Dock="Right" Width="50" Margin="12,0,0,0" Padding="0,2" VerticalAlignment="Center"
+                                    Background="#1B1C26" BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="6">
+                                <TextBlock Text="{Binding Sensitivity, StringFormat={}{0:0.0#}×}" FontFamily="Consolas" FontSize="12.5"
+                                           Foreground="#C7CAD9" HorizontalAlignment="Center"/>
+                            </Border>
+                            <Slider DockPanel.Dock="Right" Width="200" Minimum="0.25" Maximum="3.0" Value="{Binding Sensitivity}"
+                                    TickFrequency="0.25" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="16,0,0,0"
+                                    AutomationProperties.Name="상대 PC에서의 커서 속도"/>
+                            <StackPanel>
+                                <TextBlock Text="상대 PC에서의 커서 속도" Style="{StaticResource SettingsTitle}"/>
+                                <TextBlock Text="원격 화면에서 커서가 움직이는 배율" Style="{StaticResource SettingsDesc}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Text="이 PC" Style="{StaticResource SettingsSection}"/>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel>
+                            <DockPanel Style="{StaticResource SettingsRow}">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding MachineName, Mode=OneWay}" FontSize="13.5" FontWeight="SemiBold"
+                                           Foreground="{StaticResource cream}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="기기 이름" Style="{StaticResource SettingsTitle}"/>
+                                    <TextBlock Text="다른 기기의 목록에 이 이름으로 보여요" Style="{StaticResource SettingsDesc}"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <Border Style="{StaticResource SettingsRowDivider}">
+                                <StackPanel>
+                                    <DockPanel Style="{StaticResource SettingsRow}">
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                            <TextBlock Text="{Binding PinDisplay, Mode=OneWay}" Foreground="#5FCF8A" FontSize="20" FontWeight="Bold"
+                                                       FontFamily="Consolas" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <Button Command="{Binding CopyPinCommand}" Content="복사" Style="{StaticResource SmallButton}"/>
+                                            <Button Command="{Binding TogglePinCommand}">
+                                                <Button.Style><Style TargetType="Button" BasedOn="{StaticResource SmallButton}">
+                                                    <Setter Property="Content" Value="가리기"/>
+                                                    <Style.Triggers><DataTrigger Binding="{Binding PinHidden}" Value="True">
+                                                        <Setter Property="Content" Value="보이기"/></DataTrigger></Style.Triggers>
+                                                </Style></Button.Style>
+                                            </Button>
+                                            <Button Command="{Binding RegeneratePinCommand}" Content="재발급…">
+                                                <Button.Style><Style TargetType="Button" BasedOn="{StaticResource SmallButton}">
+                                                    <Style.Triggers><DataTrigger Binding="{Binding ConfirmingRegenerate}" Value="True">
+                                                        <Setter Property="Background" Value="#221A0F"/>
+                                                        <Setter Property="BorderBrush" Value="#4A3A20"/>
+                                                        <Setter Property="Foreground" Value="#F2D5A5"/></DataTrigger></Style.Triggers>
+                                                </Style></Button.Style>
+                                            </Button>
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="연결 코드" Style="{StaticResource SettingsTitle}"/>
+                                            <TextBlock Text="상대가 이 PC를 조작할 때 입력해요" Style="{StaticResource SettingsDesc}"/>
+                                            <TextBlock Text="{Binding PinNote}" Foreground="#9DB4E8" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap">
+                                                <TextBlock.Style><Style TargetType="TextBlock">
+                                                    <Style.Triggers><DataTrigger Binding="{Binding PinNote}" Value="">
+                                                        <Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                                                </Style></TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <!-- reissue confirms right here instead of a white system dialog -->
+                                    <Border Margin="16,0,16,12" Padding="12,10" CornerRadius="9" Background="#221A0F" BorderBrush="#4A3A20" BorderThickness="1"
+                                            Visibility="{Binding ConfirmingRegenerate, Converter={StaticResource B2V}}">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                                <Button Content="취소" Command="{Binding CancelRegenerateCommand}" Padding="13,6" FontSize="12.5"/>
+                                                <Button Content="재발급" Command="{Binding ConfirmRegenerateCommand}" Style="{StaticResource WarnButton}"
+                                                        Padding="14,6" FontSize="12.5" Margin="8,0,0,0"/>
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock Text="새 코드로 바꿀까요?" Foreground="#F2D5A5" FontSize="12.5" FontWeight="SemiBold"/>
+                                                <TextBlock Text="이미 연결된 기기는 그대로예요. 다른 PC에 저장된 코드는 새로 입력해야 해요."
+                                                           Foreground="#D8C29E" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="네트워크" Style="{StaticResource SettingsSection}"/>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <DockPanel Style="{StaticResource SettingsRow}">
+                            <Button DockPanel.Dock="Right" Content="등록" Command="{Binding RegisterFirewallCommand}" Padding="14,7"
+                                    VerticalAlignment="Center" Margin="16,0,0,0"/>
+                            <StackPanel>
+                                <TextBlock Text="방화벽 규칙" Style="{StaticResource SettingsTitle}"/>
+                                <TextBlock Text="다른 PC가 이 PC를 찾고 연결하려면 필요해요" Style="{StaticResource SettingsDesc}"/>
+                                <TextBlock Text="{Binding FirewallStatus}" Foreground="#9DB4E8" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap">
+                                    <TextBlock.Style><Style TargetType="TextBlock">
+                                        <Style.Triggers><DataTrigger Binding="{Binding FirewallStatus}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                                    </Style></TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
                 </StackPanel>
             </ScrollViewer>
         </Grid>
@@ -838,8 +1069,8 @@
                       HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,14,14">
             <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type vm:ToastItem}">
-                    <Border Width="276" Background="#191B27" BorderBrush="{StaticResource Hairline}" BorderThickness="1"
-                            CornerRadius="9" Margin="0,8,0,0" Cursor="Hand" MouseLeftButtonDown="Toast_Click">
+                    <Border Width="300" Background="#191B27" BorderBrush="{StaticResource Hairline}" BorderThickness="1"
+                            CornerRadius="10" Margin="0,8,0,0" Cursor="Hand" MouseLeftButtonDown="Toast_Click">
                         <Border.Effect><DropShadowEffect Color="#000000" BlurRadius="22" ShadowDepth="4" Opacity="0.5"/></Border.Effect>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -855,9 +1086,9 @@
                                     </Style.Triggers>
                                 </Style></Border.Style>
                             </Border>
-                            <StackPanel Grid.Column="1" Margin="11,8,12,9">
-                                <TextBlock Text="{Binding Title}" Foreground="{StaticResource cream}" FontSize="12" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding Message}" Foreground="#9A9EAD" FontSize="10.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                            <StackPanel Grid.Column="1" Margin="12,10,14,11">
+                                <TextBlock Text="{Binding Title}" Foreground="{StaticResource cream}" FontSize="13.5" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Message}" Foreground="#9A9EAD" FontSize="12.5" TextWrapping="Wrap" Margin="0,3,0,0"/>
                             </StackPanel>
                         </Grid>
                     </Border>

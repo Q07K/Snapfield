@@ -24,7 +24,8 @@ public sealed class TextInputWindow : Window
         SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ResizeMode = ResizeMode.NoResize;
-        Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x22));
+        Background = new SolidColorBrush(Color.FromRgb(0x13, 0x13, 0x1C)); // header surface, under the matching dark caption
+        WindowTheme.UseDarkCaption(this);
 
         _input = new TextBox { FontSize = 15, Padding = new Thickness(6, 4, 6, 4), Text = initial };
         var ok = new Button { Content = "확인", Padding = new Thickness(16, 5, 16, 5), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
@@ -39,7 +40,7 @@ public sealed class TextInputWindow : Window
         panel.Children.Add(new TextBlock
         {
             Text = caption,
-            Foreground = new SolidColorBrush(Color.FromRgb(0xCC, 0xCC, 0xDD)),
+            Foreground = new SolidColorBrush(Color.FromRgb(0xC7, 0xCA, 0xD9)),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 10),
         });

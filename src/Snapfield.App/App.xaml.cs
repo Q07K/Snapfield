@@ -48,6 +48,9 @@ public partial class App : Application
         // which Windows now skips (the exe requires admin) — move the setting
         // to the elevated scheduler task once.
         StartupTask.MigrateFromRunKey();
+        // Each release downloads under a new name, and older ones registered
+        // autostart with battery limits — keep an existing task on this exe.
+        StartupTask.Refresh();
 
         // The transparent capture-cursor is a SYSTEM-wide change that survives a
         // crash/kill — heal it unconditionally on every launch, and put the

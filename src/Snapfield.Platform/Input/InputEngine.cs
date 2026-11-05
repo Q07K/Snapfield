@@ -172,8 +172,9 @@ public sealed class InputEngine : IDisposable
     /// <summary>
     /// Detects a mouse hook the OS silently removed while captured. Captured
     /// means the cursor is parked at screen centre and every real movement makes
-    /// a hook callback that re-parks it — so "no callback for a while, yet the
-    /// cursor wandered off the parking spot" can only mean the hook is gone.
+    /// a hook callback that swallows it (re-parking the cursor if it ever drifts)
+    /// — so "no callback for a while, yet the cursor wandered off the parking
+    /// spot" can only mean the hook is gone.
     /// A user who simply isn't moving the mouse leaves the cursor at centre and
     /// never trips this. Heals by reinstalling the hook and yanking control
     /// home; without it the keyboard stays swallowed until the app restarts.
@@ -490,6 +491,11 @@ public sealed class InputEngine : IDisposable
         var warp = false; int wx = 0, wy = 0;
         int px = 0, py = 0;
 
+        // Where the cursor really is (a syscall, so outside the lock). While
+        // captured that is the parking point unless Windows let a move through;
+        // null when unreadable (secure desktop) — then assume it is parked.
+        var cursor = _captured ? CursorInjector.TryGetPosition() : null;
+
         lock (_sync)
         {
             if (!_captured)
@@ -512,10 +518,13 @@ public sealed class InputEngine : IDisposable
             }
             else
             {
-                // Captured: convert the delta from the parked centre into physical mm.
+                // Captured: measure the move from the real cursor position and
+                // convert it into physical mm.
                 var m = _metrics;
-                var dxMm = (x - m.CenterX) * m.MmPerPx * Sensitivity;
-                var dyMm = (y - m.CenterY) * m.MmPerPx * Sensitivity;
+                var (cx, cy) = cursor ?? (m.CenterX, m.CenterY);
+                var move = ParkedMove.Measure(x, y, cx, cy, m.CenterX, m.CenterY);
+                var dxMm = move.DxPx * m.MmPerPx * Sensitivity;
+                var dyMm = move.DyPx * m.MmPerPx * Sensitivity;
                 var result = _router.OnDelta(dxMm, dyMm);
 
                 if (result.Transition == RouteTransition.ToLocal)
@@ -528,14 +537,20 @@ public sealed class InputEngine : IDisposable
                 }
                 else
                 {
-                    // Still remote: stream the position, then reset the parking
-                    // point so we always have movement headroom locally.
+                    // Still remote: stream the position. Re-park only when the
+                    // cursor really left the parking point — swallowed moves
+                    // never move it. Warping on EVERY move put a SendInput in
+                    // this hook callback, and when one HID report carries a move
+                    // and a wheel step (nudging the mouse while the wheel
+                    // free-spins) that SendInput stalled until Windows timed the
+                    // hook out (~300 ms, measured) and passed the input to this
+                    // machine: the controller scrolled along with the remote.
                     if (result.Owner is not null)
                     {
                         streamTo = result.Owner.MachineId;
                         (px, py) = result.PixelInt;
                     }
-                    warp = true; wx = m.CenterX; wy = m.CenterY;
+                    if (move.Repark) { warp = true; wx = m.CenterX; wy = m.CenterY; }
                 }
             }
         }

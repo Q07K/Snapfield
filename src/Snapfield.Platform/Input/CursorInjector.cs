@@ -31,6 +31,11 @@ public static class CursorInjector
         return (p.x, p.y);
     }
 
+    /// <summary>The cursor position, or null when it can't be read (e.g. while
+    /// the secure desktop is up).</summary>
+    public static (int X, int Y)? TryGetPosition() =>
+        GetCursorPos(out var p) ? (p.x, p.y) : null;
+
     /// <summary>Warps the cursor to a point in virtual-desktop pixels.
     /// Returns false when the OS rejected the injection (e.g. UIPI blocks a
     /// non-elevated process while an elevated window has the foreground).</summary>

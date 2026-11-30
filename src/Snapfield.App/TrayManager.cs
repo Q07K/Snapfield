@@ -116,6 +116,14 @@ public sealed class TrayManager : IDisposable
         _icon.ShowBalloonTip(3000);
     }
 
+    /// <summary>A newer release was found while the window is hidden in the tray.</summary>
+    public void ShowUpdateAvailable(string title)
+    {
+        _icon.BalloonTipTitle = title;
+        _icon.BalloonTipText = "Snapfield 창을 열고 오른쪽 위 업데이트 버튼을 누르세요.";
+        _icon.ShowBalloonTip(5000);
+    }
+
     public void Dispose()
     {
         _icon.Visible = false;

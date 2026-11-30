@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
+using Snapfield.Core.Diagnostics;
 using static Snapfield.Platform.Input.InputInterop;
 
 namespace Snapfield.Platform.Input;
@@ -64,14 +66,28 @@ public sealed class LowLevelMouseHook : IDisposable
             var data = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
             var ours = data.dwExtraInfo == SnapfieldSignature;
             var evt = new MouseHookEvent((int)wParam, data.pt.x, data.pt.y, data.mouseData, ours);
+            var t0 = DiagLog.Enabled ? Stopwatch.GetTimestamp() : 0;
             try
             {
                 if (_handler(evt))
                     return (IntPtr)1; // suppress
             }
             catch { /* never let a handler exception kill the hook */ }
+            finally { if (t0 != 0) NoteTiming(evt, data.time, t0); }
         }
         return CallNextHookEx(_hook, nCode, wParam, lParam);
+    }
+
+    // Diagnostic builds: an event that reached us late was held up before this
+    // hook (system busy, another hook); a slow handler is Snapfield itself.
+    private static void NoteTiming(MouseHookEvent evt, uint eventTime, long t0)
+    {
+        var took = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+        var late = unchecked(Environment.TickCount - (int)eventTime) - took;
+        if (took >= 15)
+            DiagLog.Write("hook", $"HANDLER-SLOW {took:0}ms msg=0x{evt.Message:X} ours={evt.InjectedByUs}");
+        if (late >= 50)
+            DiagLog.Write("hook", $"EVENT-LATE {late:0}ms msg=0x{evt.Message:X} ours={evt.InjectedByUs} — delayed before Snapfield saw it");
     }
 
     public void Stop()

@@ -29,6 +29,9 @@ public static class LogonTask
     // "(1)" to a repeat download.
     private static readonly Regex ReleaseName = new(@"^Snapfield-v\d+\.\d+\.\d+( ?\(\d+\))?\.exe$", RegexOptions.IgnoreCase);
 
+    /// <summary>Whether a file name is a release download (<c>Snapfield-vX.Y.Z.exe</c>), not a dev or renamed test build.</summary>
+    public static bool IsReleaseName(string fileName) => ReleaseName.IsMatch(fileName);
+
     /// <summary>
     /// The task for <paramref name="exe"/> as <c>schtasks /Create /XML</c> input:
     /// at this user's logon, elevated without a UAC prompt, with the defaults

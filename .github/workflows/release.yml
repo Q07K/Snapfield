@@ -34,13 +34,24 @@ jobs:
       - name: Publish self-contained single-file exe
         shell: pwsh
         run: |
+          # The in-app updater compares the exe's own version with the release
+          # tag: an exe that reports anything older than its tag would offer
+          # the same update forever. On a tag build the tag is the version.
+          $versionArgs = @()
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $tagVersion = "${{ github.ref_name }}".TrimStart('v')
+            if ($tagVersion -notmatch '^\d+\.\d+\.\d+$') { throw "Tag '${{ github.ref_name }}' is not vX.Y.Z" }
+            $versionArgs = @("-p:Version=$tagVersion")
+          }
           dotnet publish src/Snapfield.App/Snapfield.App.csproj `
             --configuration Release `
             --runtime win-x64 `
             --self-contained true `
             -p:PublishSingleFile=true `
             -p:IncludeNativeLibrariesForSelfExtract=true `
+            @versionArgs `
             --output publish
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Publish Linux receiver (self-contained single-file, x64 + arm64)
         shell: pwsh

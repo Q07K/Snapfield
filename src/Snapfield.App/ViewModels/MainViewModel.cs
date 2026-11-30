@@ -23,9 +23,11 @@ public sealed class ToastItem
 /// </summary>
 public sealed class MainViewModel : ObservableObject
 {
-    public MainViewModel(NetworkViewModel network)
+    public MainViewModel(NetworkViewModel network, UpdateViewModel updates)
     {
         Network = network;
+        Updates = updates;
+        Updates.Toast += ShowToast;
         Calibration = new CalibrationViewModel();
         Settings = new SettingsViewModel(network);
 
@@ -55,6 +57,7 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public NetworkViewModel Network { get; }
+    public UpdateViewModel Updates { get; }
     public CalibrationViewModel Calibration { get; }
     public SettingsViewModel Settings { get; }
 

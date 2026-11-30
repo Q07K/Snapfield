@@ -247,6 +247,29 @@
                     </StackPanel>
                 </Border>
 
+                <!-- a newer release is waiting: opens the update card below the header -->
+                <Button DockPanel.Dock="Right" DataContext="{Binding Updates}" Command="{Binding TogglePanelCommand}"
+                        Visibility="{Binding IsAvailable, Converter={StaticResource B2V}}"
+                        VerticalAlignment="Center" Margin="0,0,10,0" Cursor="Hand"
+                        AutomationProperties.Name="{Binding PillText}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="bd" CornerRadius="14" Padding="11,5" Background="#16203F" BorderBrush="#2F4585" BorderThickness="1">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconDownload}" Style="{StaticResource IconPath}" Stroke="#9DB8F7"/>
+                                    <TextBlock Text="{Binding PillText}" Foreground="#C9D8FB" FontSize="12.5" FontWeight="SemiBold"
+                                               VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bd" Property="Background" Value="#1C2A55"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
                 <Border HorizontalAlignment="Left" Background="#1B1C26" BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="9">
                     <StackPanel Orientation="Horizontal">
                         <Button Content="연결" Command="{Binding SelectConnectCommand}" Style="{StaticResource TabConnect}"/>
@@ -1060,9 +1083,103 @@
                             </StackPanel>
                         </DockPanel>
                     </Border>
+
+                    <TextBlock Text="업데이트" Style="{StaticResource SettingsSection}"/>
+                    <Border Style="{StaticResource SettingsCard}"
+                            DataContext="{Binding DataContext.Updates, RelativeSource={RelativeSource AncestorType=Window}}">
+                        <StackPanel>
+                            <DockPanel Style="{StaticResource SettingsRow}">
+                                <Button DockPanel.Dock="Right" Content="지금 확인" Command="{Binding CheckNowCommand}" Padding="14,7"
+                                        VerticalAlignment="Center" Margin="16,0,0,0"/>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SettingsTitle}">
+                                        <Run Text="현재 버전"/> <Run Text="{Binding CurrentVersionText, Mode=OneWay}"/>
+                                    </TextBlock>
+                                    <TextBlock Text="새 버전이 나오면 창 오른쪽 위에 업데이트 버튼이 나타나요" Style="{StaticResource SettingsDesc}"/>
+                                    <TextBlock Text="{Binding StatusText}" Foreground="#9DB4E8" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap">
+                                        <TextBlock.Style><Style TargetType="TextBlock">
+                                            <Style.Triggers><DataTrigger Binding="{Binding StatusText}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                                        </Style></TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DockPanel>
+                            <Border Style="{StaticResource SettingsRowDivider}">
+                                <DockPanel Style="{StaticResource SettingsRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoCheck}"
+                                              AutomationProperties.Name="새 버전 자동 확인" Margin="16,0,0,0"/>
+                                    <StackPanel>
+                                        <TextBlock Text="새 버전 자동 확인" Style="{StaticResource SettingsTitle}"/>
+                                        <TextBlock Text="실행할 때와 6시간마다 GitHub 릴리스를 확인해요. 받기와 다시 시작은 버튼을 눌러야 해요"
+                                                   Style="{StaticResource SettingsDesc}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </ScrollViewer>
         </Grid>
+
+        <!-- ═══ Update card (drops from the header button; nothing downloads until 지금 업데이트) ═══ -->
+        <Border Grid.Row="1" DataContext="{Binding Updates}" Panel.ZIndex="90" Width="330"
+                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,14,0"
+                Background="#191B27" BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="12"
+                Visibility="{Binding IsPanelOpen, Converter={StaticResource B2V}}">
+            <Border.Effect><DropShadowEffect Color="#000000" BlurRadius="24" ShadowDepth="5" Opacity="0.55"/></Border.Effect>
+            <StackPanel Margin="16,14,16,16">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Command="{Binding ClosePanelCommand}" Padding="3" VerticalAlignment="Top"
+                            ToolTip="닫기" AutomationProperties.Name="닫기" Style="{StaticResource GhostButton}" BorderThickness="0">
+                        <Path Data="{StaticResource IconClose}" Style="{StaticResource IconPath}" Width="12" Height="12"/>
+                    </Button>
+                    <StackPanel>
+                        <TextBlock Foreground="{StaticResource cream}" FontSize="15" FontWeight="SemiBold">
+                            <Run Text="새 버전"/> <Run Text="{Binding LatestVersionText, Mode=OneWay}"/>
+                        </TextBlock>
+                        <TextBlock Foreground="{StaticResource HintFg}" FontSize="12" Margin="0,3,0,0">
+                            <Run Text="지금"/> <Run Text="{Binding CurrentVersionText, Mode=OneWay}"/><Run Text="  ·  내려받기"/> <Run Text="{Binding SizeText, Mode=OneWay}"/>
+                        </TextBlock>
+                    </StackPanel>
+                </DockPanel>
+
+                <TextBlock Text="받은 뒤 새 버전으로 다시 시작해요. 그동안 연결이 몇 초 끊겼다가 다시 이어져요."
+                           Foreground="{StaticResource creamDim}" FontSize="12.5" TextWrapping="Wrap" Margin="0,12,0,0"/>
+
+                <!-- download progress -->
+                <StackPanel Margin="0,12,0,0" Visibility="{Binding IsDownloading, Converter={StaticResource B2V}}">
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressPercent, Mode=OneWay}" Height="6"
+                                 AutomationProperties.Name="내려받기 진행률">
+                        <ProgressBar.Template>
+                            <ControlTemplate TargetType="ProgressBar">
+                                <Grid>
+                                    <Border x:Name="PART_Track" Background="#262838" CornerRadius="3"/>
+                                    <Border x:Name="PART_Indicator" Background="{StaticResource Accent}" CornerRadius="3" HorizontalAlignment="Left"/>
+                                </Grid>
+                            </ControlTemplate>
+                        </ProgressBar.Template>
+                    </ProgressBar>
+                    <TextBlock Foreground="{StaticResource HintFg}" FontSize="12" Margin="0,6,0,0">
+                        <Run Text="받는 중"/> <Run Text="{Binding ProgressPercent, Mode=OneWay}"/><Run Text="%"/>
+                    </TextBlock>
+                </StackPanel>
+
+                <!-- why the last attempt stopped -->
+                <TextBlock Text="{Binding Error}" Foreground="#F0A3A3" FontSize="12.5" TextWrapping="Wrap" Margin="0,12,0,0">
+                    <TextBlock.Style><Style TargetType="TextBlock">
+                        <Style.Triggers><DataTrigger Binding="{Binding Error}" Value="">
+                            <Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                    </Style></TextBlock.Style>
+                </TextBlock>
+
+                <DockPanel Margin="0,14,0,0" LastChildFill="False">
+                    <Button DockPanel.Dock="Right" Content="지금 업데이트" Command="{Binding InstallCommand}"
+                            Style="{StaticResource PrimaryButton}" Padding="16,8"/>
+                    <Button DockPanel.Dock="Left" Content="바뀐 내용 보기" Command="{Binding OpenNotesCommand}"
+                            Style="{StaticResource GhostButton}" Padding="12,7"/>
+                </DockPanel>
+            </StackPanel>
+        </Border>
 
         <!-- ═══ Toast stack (bottom-right, on top of everything; click = dismiss) ═══ -->
         <ItemsControl Grid.RowSpan="2" ItemsSource="{Binding Toasts}" Panel.ZIndex="100"

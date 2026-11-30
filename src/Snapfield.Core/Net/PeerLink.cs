@@ -1,11 +1,13 @@
 using System.Buffers;
 using System.Buffers.Binary;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Snapfield.Core.Diagnostics;
 
 namespace Snapfield.Core.Net;
 
@@ -44,6 +46,13 @@ public sealed class PeerLink : IDisposable
     // to other messages; the actual position lives in _pendingCursor.
     private static readonly NetMessage CursorMarker = new() { Type = MsgType.CursorMove };
     private NetMessage? _pendingCursor;
+    private long _cursorQueuedAt; // Stopwatch ticks when the marker was queued (diagnostics)
+    private string _peerName = "?";
+
+    // Diagnostic thresholds: a LAN write returns in microseconds and the writer
+    // picks a cursor move up at once — anything this long is a visible hitch.
+    private const double SlowWriteMs = 20;
+    private const double SlowQueueMs = 20;
 
     private TcpListener? _listener;
     private TcpClient? _client;
@@ -148,6 +157,7 @@ public sealed class PeerLink : IDisposable
         var queue = new BlockingCollection<NetMessage>(SendQueueCapacity);
         _sendQueue = queue;
         StartThread("Snapfield.Writer", () => WriteLoop(queue));
+        if (DiagLog.Enabled) StartDiagnostics();
         Connected?.Invoke();
         ReadLoop();
     }
@@ -202,6 +212,7 @@ public sealed class PeerLink : IDisposable
             {
                 var prev = Interlocked.Exchange(ref _pendingCursor, message);
                 if (prev is not null) return; // a marker is already queued; position updated in place
+                if (DiagLog.Enabled) Volatile.Write(ref _cursorQueuedAt, Stopwatch.GetTimestamp());
                 message = CursorMarker;
             }
             if (!queue.TryAdd(message))
@@ -230,6 +241,12 @@ public sealed class PeerLink : IDisposable
                 {
                     message = Interlocked.Exchange(ref _pendingCursor, null);
                     if (message is null) continue;
+                    if (DiagLog.Enabled)
+                    {
+                        var waited = Stopwatch.GetElapsedTime(Volatile.Read(ref _cursorQueuedAt)).TotalMilliseconds;
+                        if (waited >= SlowQueueMs)
+                            DiagLog.Write("send", $"QUEUE-DELAY {waited:0}ms {_peerName} — a cursor move waited for the writer");
+                    }
                 }
                 ReadOnlySpan<byte> plain;
                 if (message.TryEncodeBinary(bin, out var binLen))
@@ -253,7 +270,12 @@ public sealed class PeerLink : IDisposable
                 BinaryPrimitives.WriteUInt64BigEndian(frame.AsSpan(4), ctr);
                 BinaryPrimitives.WriteUInt64BigEndian(nonce.AsSpan(4), ctr);
                 gcm.Encrypt(nonce, plain, frame.AsSpan(28, plain.Length), frame.AsSpan(12, 16));
+                if (!DiagLog.Enabled) { stream.Write(frame, 0, total); continue; }
+                var t0 = Stopwatch.GetTimestamp();
                 stream.Write(frame, 0, total);
+                var took = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+                if (took >= SlowWriteMs)
+                    DiagLog.Write("send", $"WRITE-STALL {took:0}ms {_peerName} type={message.Type} bytes={total} — the socket would not take data");
             }
         }
         catch (Exception ex) { FireDisconnected(ex.Message); }
@@ -297,12 +319,35 @@ public sealed class PeerLink : IDisposable
     {
         if (_closed) return;
         if (Interlocked.Exchange(ref _downFired, 1) != 0) return;
+        DiagLog.Write("link", $"DOWN {_peerName}: {reason}");
         // Dispatch on a fresh thread, never the caller's: Send() can fail on a
         // low-level hook thread, and the teardown behind Disconnected takes
         // locks and touches disk — inside a hook callback that deadlocks the
         // input engine and gets the hook silently removed by Windows.
         var t = new Thread(() => { try { Disconnected?.Invoke(reason); } catch { } })
         { IsBackground = true, Name = "Snapfield.Down" };
+        t.Start();
+    }
+
+    // ── diagnostics (diagnostic builds only) ─────────────────────────────────
+    // Once a second, ask the OS what TCP itself measured on this connection.
+    private void StartDiagnostics()
+    {
+        var socket = _client!.Client;
+        try { _peerName = socket.RemoteEndPoint?.ToString() ?? "?"; } catch { }
+        DiagLog.Write("link", $"UP {_peerName}");
+        var t = new Thread(() =>
+        {
+            var tracker = new TcpHealthTracker();
+            var clock = Stopwatch.StartNew();
+            while (!_closed && Volatile.Read(ref _downFired) == 0)
+            {
+                if (TcpSample.TryRead(socket) is { } sample &&
+                    tracker.Observe(sample, clock.ElapsedMilliseconds) is { } line)
+                    DiagLog.Write("tcp", $"{line} {_peerName}");
+                Thread.Sleep(1000);
+            }
+        }) { IsBackground = true, Name = "Snapfield.LinkDiag" };
         t.Start();
     }
 

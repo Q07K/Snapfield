@@ -497,6 +497,28 @@ public sealed class NetworkViewModel : ObservableObject
         }
     }
 
+    /// <summary>Hosts of the receivers connected right now (controller role only) —
+    /// an update restart hands them to the new version.</summary>
+    public IReadOnlyList<string> ConnectedHosts() =>
+        Mode == NetMode.Controller
+            ? RecentConnections.Where(r => ConnectedPeers.Contains(r.Name)).Select(r => r.Host).ToList()
+            : Array.Empty<string>();
+
+    /// <summary>After an update restart: the last session, plus every other
+    /// receiver that was connected (the last-session record holds only one).</summary>
+    public void ResumeAfterUpdate(IReadOnlyCollection<string> hosts)
+    {
+        RestoreLastSession();
+        if (Mode != NetMode.Controller) return;
+        var restored = RemoteHost;
+        var others = RecentConnections
+            .Where(r => r.Pin.Length > 0
+                && hosts.Contains(r.Host, StringComparer.OrdinalIgnoreCase)
+                && !r.Host.Equals(restored, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        foreach (var r in others) ConnectRecent(r);
+    }
+
     private void EnsureSession()
     {
         if (_session is not null) return;

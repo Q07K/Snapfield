@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using Snapfield.Core.Diagnostics;
 using Snapfield.Core.Model;
 using Snapfield.Core.Net;
 using Snapfield.Core.Persistence;
@@ -163,7 +165,11 @@ public sealed class NetworkSession : IDisposable
                 // while an elevated (UAC) window holds the foreground — the
                 // coordinate counter keeps ticking but the pointer freezes.
                 // Tell the user why, once per blocked streak.
-                if (CursorInjector.WarpTo(msg.X, msg.Y)) _injectBlocked = 0;
+                var warpT0 = DiagLog.Enabled ? Stopwatch.GetTimestamp() : 0;
+                var warped = CursorInjector.WarpTo(msg.X, msg.Y);
+                if (warpT0 != 0 && Stopwatch.GetElapsedTime(warpT0).TotalMilliseconds is >= 15 and var warpMs)
+                    DiagLog.Write("recv", $"INJECT-SLOW {warpMs:0}ms — this PC was slow to move its own cursor");
+                if (warped) _injectBlocked = 0;
                 else if (++_injectBlocked == 25)
                     Status?.Invoke("커서 주입이 차단되고 있습니다 — 관리자 권한 창이 앞에 떠 있으면 포인터가 움직이지 않습니다. Snapfield를 관리자 권한으로 실행하면 해결됩니다.");
                 _rxCount++;
@@ -185,8 +191,8 @@ public sealed class NetworkSession : IDisposable
             case MsgType.Key:
                 if (Role == PeerRole.Receiver) CursorInjector.KeyEvent(msg.Vk, msg.Scan, msg.Down, msg.Extended);
                 break;
-            case MsgType.ControlEnter: Status?.Invoke("조작 기기가 이 화면을 넘겨받았습니다."); break;
-            case MsgType.ControlLeave: Status?.Invoke("조작 기기가 이 화면을 떠났습니다."); break;
+            case MsgType.ControlEnter: DiagLog.Write("ctl", "controller entered this PC"); Status?.Invoke("조작 기기가 이 화면을 넘겨받았습니다."); break;
+            case MsgType.ControlLeave: DiagLog.Write("ctl", "controller left this PC"); Status?.Invoke("조작 기기가 이 화면을 떠났습니다."); break;
             case MsgType.Clipboard:
                 if (msg.Text is { Length: > 0 } t) { _lastAppliedClipboard = t; ClipboardIO.TrySetText(t); _clipboard?.NoteSelfChange(); }
                 break;
@@ -309,6 +315,9 @@ public sealed class NetworkSession : IDisposable
                 _engine.RemoteKey += (vk, sc, down, ext) => LinkFor(_activeRemote)?.Send(NetMessage.KeyEvent(vk, sc, down, ext));
                 _engine.ControlEnteredRemote += mid => { _activeRemote = mid; LinkFor(mid)?.Send(NetMessage.Enter()); };
                 _engine.ControlReturnedLocal += () => { LinkFor(_activeRemote)?.Send(NetMessage.Leave()); _activeRemote = null; };
+                _engine.ControlEnteredRemote += mid => DiagLog.Write("ctl", $"enter {mid}");
+                _engine.ControlReturnedLocal += () => DiagLog.Write("ctl", "back to this PC");
+                _engine.Fault += m => DiagLog.Write("ctl", $"FAULT {m}");
                 _engine.JumpLanded += (mid, x, y) =>
                 {
                     if (mid is null) CursorPing?.Invoke(x, y);

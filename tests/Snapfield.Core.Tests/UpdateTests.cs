@@ -89,6 +89,63 @@ public class UpdateTests
     [InlineData("""{"message":"API rate limit exceeded"}""")]
     public void Parse_returns_null_for_anything_else(string json) => Assert.Null(ReleaseFeed.Parse(json));
 
+    // ── release notes ─────────────────────────────────────────────────────────
+
+    [Fact]
+    public void Parse_has_no_notes_for_a_release_without_the_block() =>
+        Assert.Equal("", ReleaseFeed.Parse(LatestJson)!.Notes);
+
+    [Fact]
+    public void Parse_reads_the_notes_block_from_the_body()
+    {
+        var body = "## Snapfield v0.17.0\\n\\n### 바뀐 내용\\n<!-- notes:start -->\\n- 첫째\\r\\n- 둘째\\n<!-- notes:end -->\\n\\n**다운로드**: 아래";
+        var r = ReleaseFeed.Parse(LatestJson.Replace("## Snapfield v0.17.0", body));
+
+        Assert.Equal("• 첫째\n• 둘째", r!.Notes);
+    }
+
+    [Fact]
+    public void ExtractNotes_turns_markdown_into_plain_lines()
+    {
+        var body = """
+            intro that is not part of the notes
+            <!-- notes:start -->
+            ### 업데이트 카드
+
+            - **바뀐 내용**을 카드에 표시
+            * `Ctrl` 키와 [문서](https://example.com/a)는 그대로 읽힘
+            그냥 문장
+            <!-- notes:end -->
+            **다운로드**: 이건 아님
+            """;
+
+        Assert.Equal("업데이트 카드\n• 바뀐 내용을 카드에 표시\n• Ctrl 키와 문서는 그대로 읽힘\n그냥 문장", ReleaseFeed.ExtractNotes(body));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("no markers at all")]
+    [InlineData("<!-- notes:start -->\n- never closed")]
+    [InlineData("<!-- notes:end -->\n- wrong order\n<!-- notes:start -->")]
+    [InlineData("<!-- notes:start -->\n\n   \n<!-- notes:end -->")]
+    public void ExtractNotes_is_empty_without_a_complete_block(string? body) =>
+        Assert.Equal("", ReleaseFeed.ExtractNotes(body));
+
+    [Fact]
+    public void ExtractNotes_caps_what_the_card_has_to_show()
+    {
+        var many = string.Join("\n", Enumerable.Range(1, 40).Select(i => $"- line {i}"));
+        var lines = ReleaseFeed.ExtractNotes($"<!-- notes:start -->\n{many}\n<!-- notes:end -->").Split('\n');
+        Assert.Equal(11, lines.Length); // ten lines and the "more" mark
+        Assert.Equal("• line 10", lines[9]);
+        Assert.Equal("…", lines[10]);
+
+        var longLine = ReleaseFeed.ExtractNotes($"<!-- notes:start -->\n- {new string('가', 500)}\n<!-- notes:end -->");
+        Assert.Equal(2 + 160 + 1, longLine.Length); // bullet, the cap, the ellipsis
+        Assert.EndsWith("…", longLine);
+    }
+
     [Theory]
     [InlineData("v0.18.0", "0.17.0", true)]
     [InlineData("v0.17.1", "0.17.0", true)]

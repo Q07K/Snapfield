@@ -64,6 +64,10 @@ public sealed class UpdateViewModel : ObservableObject
     public string PillText => IsDownloading ? $"업데이트 받는 중 {ProgressPercent}%" : $"{LatestVersionText} 업데이트";
     public string SizeText => _release is null ? "" : $"{_release.ExeSize / 1_048_576.0:0} MB";
 
+    /// <summary>What changed in the waiting release ("" when the release says nothing).</summary>
+    public string Notes => _release?.Notes ?? "";
+    public bool HasNotes => Notes.Length > 0;
+
     private bool _isPanelOpen;
     public bool IsPanelOpen { get => _isPanelOpen; set => SetField(ref _isPanelOpen, value); }
 
@@ -122,6 +126,8 @@ public sealed class UpdateViewModel : ObservableObject
                 OnPropertyChanged(nameof(LatestVersionText));
                 OnPropertyChanged(nameof(PillText));
                 OnPropertyChanged(nameof(SizeText));
+                OnPropertyChanged(nameof(Notes));
+                OnPropertyChanged(nameof(HasNotes));
                 StatusText = $"{latest.Tag}을 받을 수 있어요";
                 if (isNew)
                 {

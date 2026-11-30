@@ -10,7 +10,8 @@ public sealed record ReleaseInfo(
     string ExeUrl,
     long ExeSize,
     string Sha256, // lowercase hex
-    string PageUrl);
+    string PageUrl,
+    string Notes = ""); // what changed, as plain lines ("" when the release carries none)
 
 /// <summary>
 /// Reads GitHub's "latest release" answer. A release counts only when it is a
@@ -53,12 +54,54 @@ public static class ReleaseFeed
 
                 var page = Text(root, "html_url");
                 if (page is null || !page.StartsWith(ReleasesPage, StringComparison.Ordinal)) page = ReleasesPage;
-                return new ReleaseInfo(version, tag, exeName, url, bytes, hash, page);
+                return new ReleaseInfo(version, tag, exeName, url, bytes, hash, page, ExtractNotes(Text(root, "body")));
             }
             return null;
         }
         catch (JsonException) { return null; }
     }
+
+    public const string NotesStart = "<!-- notes:start -->";
+    public const string NotesEnd = "<!-- notes:end -->";
+    private const int MaxNoteLines = 10;
+    private const int MaxNoteLineLength = 160;
+
+    /// <summary>
+    /// The "what changed" lines CI puts into the release body between the two
+    /// markers (from docs/release-notes/vX.Y.Z.md), as plain text for the
+    /// update card: list dashes become bullets, Markdown emphasis, code ticks
+    /// and link targets go, and the size is capped — the card is small and the
+    /// text comes from the network. "" when the body has no such block.
+    /// </summary>
+    public static string ExtractNotes(string? body)
+    {
+        if (body is null) return "";
+        var start = body.IndexOf(NotesStart, StringComparison.Ordinal);
+        if (start < 0) return "";
+        start += NotesStart.Length;
+        var end = body.IndexOf(NotesEnd, start, StringComparison.Ordinal);
+        if (end < 0) return "";
+
+        var lines = new List<string>();
+        var more = false;
+        foreach (var raw in body[start..end].Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0) continue;
+            if (lines.Count == MaxNoteLines) { more = true; break; }
+
+            var bullet = line.StartsWith("- ", StringComparison.Ordinal) || line.StartsWith("* ", StringComparison.Ordinal);
+            line = bullet ? line[2..] : line.TrimStart('#');
+            line = LinkTarget.Replace(line, "$1").Replace("**", "").Replace("`", "").Trim();
+            if (line.Length == 0) continue;
+            if (line.Length > MaxNoteLineLength) line = line[..MaxNoteLineLength].TrimEnd() + "…";
+            lines.Add(bullet ? "• " + line : line);
+        }
+        if (more) lines.Add("…");
+        return string.Join("\n", lines);
+    }
+
+    private static readonly System.Text.RegularExpressions.Regex LinkTarget = new(@"\[([^\]]*)\]\([^)]*\)");
 
     /// <summary>Exactly <c>vX.Y.Z</c> — the form CI builds release assets from.</summary>
     public static bool TryParseTag(string tag, out Version version)

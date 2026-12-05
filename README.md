@@ -4,6 +4,10 @@
 
 <h1 align="center">Snapfield</h1>
 
+<p align="center">
+  <a href="https://q07k.github.io/Snapfield/"><b>⬇ 다운로드 · 설치 안내</b></a>
+</p>
+
 Windows 전용 멀티-PC / 멀티-모니터 커서·키보드 공유 툴.
 **Mouse Without Borders**(네트워크 너머 PC 공유)와 **LittleBigMouse**(물리 좌표 기반 정밀 배치)를 결합한다.
 

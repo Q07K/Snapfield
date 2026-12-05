@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snapfield — 책상 위 모든 화면을 마우스 하나로</title>
+  <meta name="description" content="여러 Windows PC, 안드로이드 폰·태블릿, 리눅스 데스크톱을 마우스·키보드 하나로. 화면 끝으로 밀면 옆 기기로 넘어가요. 설치 없는 단일 파일, 무료.">
+  <meta property="og:title" content="Snapfield — 책상 위 모든 화면을 마우스 하나로">
+  <meta property="og:description" content="PC 여러 대, 안드로이드, 리눅스까지. 커서를 화면 끝으로 밀면 옆 기기로 넘어가요.">
+  <meta property="og:image" content="https://q07k.github.io/Snapfield/assets/video-poster.jpg">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="24" height="24"> Snapfield</a>
+  <nav>
+    <a href="#features">기능</a>
+    <a href="#download">받기</a>
+    <a href="#setup">설치</a>
+    <a href="#troubleshoot">문제 해결</a>
+    <a href="https://github.com/Q07K/Snapfield">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <h1>책상 위 모든 화면을<br>마우스 하나로.</h1>
+    <p class="lead">PC 여러 대, 안드로이드 폰·태블릿, 리눅스까지. 커서를 화면 끝으로 밀면 옆 기기로 넘어가요. 키보드와 클립보드도 따라와요.</p>
+    <div class="cta">
+      <a id="primary-download" class="btn" href="https://github.com/Q07K/Snapfield/releases/latest">⬇ <span id="primary-label">받기</span> <span id="primary-version" class="ver"></span></a>
+      <a class="ghost" href="#download">다른 기기 ›</a>
+    </div>
+    <p id="platform-note" class="note" hidden></p>
+    <p class="fine">설치 없는 단일 파일 · 무료 · 외부 서버 없이 같은 네트워크 안에서만</p>
+  </section>
+
+  <section class="video-wrap" aria-label="홍보 영상">
+    <button id="video" class="video" type="button" data-youtube="IJqIrBOyuyI" aria-label="홍보 영상 재생">
+      <img src="assets/video-poster.jpg" alt="책상 위 PC, 노트북, 태블릿, 폰이 한 줄로 놓인 그림" width="1280" height="720">
+      <span class="play" aria-hidden="true">▶</span>
+    </button>
+    <p class="fine center"><a href="https://youtu.be/IJqIrBOyuyI">YouTube에서 보기</a></p>
+  </section>
+
+  <section id="features" class="section">
+    <h2>할 수 있는 것</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>실제 크기로 이어짐</h3>
+        <p>27인치 4K와 14인치 노트북, 6인치 폰이 섞여도 커서가 실제 높이 그대로 넘어가요.</p>
+      </article>
+      <article class="card">
+        <h3>폰·리눅스도 화면 하나로</h3>
+        <p>안드로이드 폰·태블릿과 우분투 데스크톱이 수신 기기가 돼요. 탭, 스크롤, 한글 입력까지.</p>
+      </article>
+      <article class="card">
+        <h3>클립보드 공유</h3>
+        <p>텍스트와 이미지는 양방향, PC끼리는 파일 복사·붙여넣기도 돼요. 폰의 <kbd>PrtSc</kbd> 캡처는 PC 클립보드로.</p>
+      </article>
+      <article class="card">
+        <h3>배치 캔버스</h3>
+        <p>책상 위 배치대로 기기를 끌어다 놓으면 그 자리가 경계예요. 사무실·집 배치 프리셋도 저장해요.</p>
+      </article>
+      <article class="card">
+        <h3>기기 전환 띠 · 비상 복귀</h3>
+        <p><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd>로 기기를 골라 바로 이동. <kbd>Ctrl</kbd> 3번 연타면 언제든 내 PC로.</p>
+      </article>
+      <article class="card">
+        <h3>종단 간 암호화</h3>
+        <p>수신 기기 화면에만 뜨는 6자리 연결 코드로 인증하고, 모든 입력을 암호화해요(ECDH · AES-256-GCM).</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="how" class="section">
+    <h2>무엇이 다른가요?</h2>
+    <p class="lead small">다른 공유 도구는 화면을 픽셀로 이어요. 해상도가 다른 모니터가 섞이면 경계에서 커서가 엉뚱한 높이로 튀어요. Snapfield는 모든 화면을 실제 크기(mm) 그대로 하나의 평면에 놓아요.</p>
+    <div class="compare">
+      <figure>
+        <img src="assets/pixel-jump.jpg" alt="픽셀 기준으로 이으면 큰 모니터에서 작은 화면으로 넘어갈 때 커서 높이가 94mm 어긋나는 그림" width="1200" height="425" loading="lazy">
+        <figcaption><span class="tag bad">픽셀 기준</span> 경계에서 커서가 튀어요</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/physical-plane.jpg" alt="27인치, 14인치, 11인치, 6.1인치 화면이 실제 크기로 한 평면에 놓이고 커서가 같은 높이로 이어지는 그림" width="1200" height="425" loading="lazy">
+        <figcaption><span class="tag good">Snapfield</span> 실제 높이 그대로 넘어가요</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="download" class="section">
+    <h2>받기</h2>
+    <p class="lead small">자기 마우스·키보드로 조작하는 <b>조작 기기</b>는 Windows PC 1대예요. 조작을 받는 <b>수신 기기</b>는 Windows PC, 안드로이드, 리눅스 무엇이든 여러 대 둘 수 있어요.</p>
+    <div class="downloads">
+      <a class="dl" data-asset="exe" href="https://github.com/Q07K/Snapfield/releases/latest">
+        <span class="dl-os">Windows</span>
+        <span class="dl-role">조작 기기 · 수신 기기</span>
+        <span class="dl-meta"><span data-field="name">Snapfield-vX.Y.Z.exe</span> <span data-field="size"></span></span>
+      </a>
+      <a class="dl" data-asset="apk" href="https://github.com/Q07K/Snapfield/releases/latest">
+        <span class="dl-os">안드로이드</span>
+        <span class="dl-role">수신 기기 (폰·태블릿)</span>
+        <span class="dl-meta"><span data-field="name">Snapfield-vX.Y.Z.apk</span> <span data-field="size"></span></span>
+      </a>
+      <a class="dl" data-asset="linuxX64" href="https://github.com/Q07K/Snapfield/releases/latest">
+        <span class="dl-os">리눅스 x64</span>
+        <span class="dl-role">수신 기기 · 일반 인텔/AMD PC</span>
+        <span class="dl-meta"><span data-field="name">Snapfield-Receiver-vX.Y.Z-linux-x64</span> <span data-field="size"></span></span>
+      </a>
+      <a class="dl" data-asset="linuxArm64" href="https://github.com/Q07K/Snapfield/releases/latest">
+        <span class="dl-os">리눅스 arm64</span>
+        <span class="dl-role">수신 기기 · 라즈베리파이 5, DGX Spark 등</span>
+        <span class="dl-meta"><span data-field="name">Snapfield-Receiver-vX.Y.Z-linux-arm64</span> <span data-field="size"></span></span>
+      </a>
+    </div>
+    <p class="fine">리눅스는 터미널에서 <code>uname -m</code>을 입력해 <code>x86_64</code>면 x64, <code>aarch64</code>면 arm64를 받으세요. <a id="release-link" href="https://github.com/Q07K/Snapfield/releases/latest">릴리스 노트 보기</a></p>
+  </section>
+
+  <section id="setup" class="section">
+    <h2>설치</h2>
+    <div class="tabs" role="tablist" aria-label="기기 종류">
+      <button role="tab" id="tab-windows" aria-controls="panel-windows" aria-selected="true" data-platform="windows">Windows</button>
+      <button role="tab" id="tab-android" aria-controls="panel-android" aria-selected="false" data-platform="android" tabindex="-1">안드로이드</button>
+      <button role="tab" id="tab-linux" aria-controls="panel-linux" aria-selected="false" data-platform="linux" tabindex="-1">리눅스</button>
+    </div>
+
+    <div role="tabpanel" id="panel-windows" aria-labelledby="tab-windows" class="panel">
+      <ol class="steps">
+        <li><b>exe를 받아</b> 원하는 폴더에 두고 실행해요.</li>
+        <li><b>파란 "Windows의 PC 보호" 창</b>이 뜨면 <b>추가 정보 → 실행</b>을 눌러요. 코드 서명이 없어서 기기마다 한 번 떠요.</li>
+        <li><b>관리자 승인(UAC) 창</b>에서 <b>예</b>. 관리자 창 위에서도 조작이 끊기지 않게 하려고 필요해요.</li>
+        <li><b>역할을 골라요.</b> 이 PC로 다른 기기를 조작하면 <b>조작 기기</b>, 조작을 받으면 <b>수신 기기</b>.</li>
+      </ol>
+      <p class="fine">방화벽 규칙은 자동으로 등록돼요. 창을 닫아도 트레이에서 연결이 유지되고, 설정 탭의 <b>로그인 시 자동 실행</b>을 켜면 부팅 뒤 UAC 없이 시작해요. 새 버전이 나오면 창 오른쪽 위 <b>업데이트</b> 버튼으로 올려요.</p>
+    </div>
+
+    <div role="tabpanel" id="panel-android" aria-labelledby="tab-android" class="panel">
+      <ol class="steps">
+        <li><b>폰 브라우저로 apk를 받아</b> 열어요. "출처를 알 수 없는 앱" 안내가 나오면 그 브라우저의 <b>출처 허용</b>을 켜요.</li>
+        <li><b>Play 프로텍트가 막으면</b> Play 스토어 → 프로필 → Play 프로텍트 → 설정 → <b>앱 검사 끄기</b> → 설치 → <b>다시 켜기</b>.</li>
+        <li>앱을 열고 <b>수신 시작</b>을 눌러요.</li>
+        <li><b>접근성 권한</b>을 켜요. 처음엔 "제한된 설정"으로 막혀요: 설정 → 애플리케이션 → Snapfield → <b>⋮ → 제한된 설정 허용</b> → 설정 → 접근성에서 Snapfield 켜기.</li>
+        <li>PC 키보드로 입력하려면 <b>Snapfield 키보드</b>를 켜고, 입력할 때 Snapfield 키보드로 바꿔요.</li>
+      </ol>
+      <p class="fine">앱 안의 설정 체크리스트가 이 순서를 그대로 안내해요. 업데이트는 새 apk를 덮어 설치하면 돼요. 업데이트 뒤에는 접근성에서 Snapfield를 한 번 껐다 켜 주세요.</p>
+    </div>
+
+    <div role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" class="panel">
+      <ol class="steps">
+        <li><code>uname -m</code>으로 맞는 파일(x64 / arm64)을 받아요.</li>
+        <li><b>그 기기 화면에서</b> 터미널을 열어요(SSH 말고).</li>
+        <li>실행 권한을 주고 실행해요.
+          <pre><code>cd ~/Downloads
+chmod +x Snapfield-Receiver-*-linux-*
+./Snapfield-Receiver-*-linux-*</code></pre>
+        </li>
+        <li>처음 실행하면 <b>uinput 권한</b>과 <b>클립보드 패키지</b> 설정을 제안해요. 각각 <b>Y</b>와 sudo 암호 한 번이면 끝.</li>
+      </ol>
+      <p class="fine">우분투 데스크톱(Wayland/X11)에서 동작해요. 데몬이 터미널 안에서 돌아요. 창을 닫지 말고, 멈출 땐 <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
+    </div>
+
+    <h3 class="sub">기기 연결하기</h3>
+    <ol class="steps connect">
+      <li><b>수신 기기</b>에서 수신을 시작하면 IP와 <b>연결 코드 6자리</b>가 보여요.</li>
+      <li><b>조작 기기</b>의 연결 탭 → 기기 추가 목록에 수신 기기가 <b>● 온라인</b>으로 떠요. 눌러요.</li>
+      <li>수신 기기 화면의 <b>초록 숫자 6자리</b>를 입력하면 연결돼요. 다음부터는 한 번 눌러 다시 연결해요.</li>
+      <li><b>모니터 배치 탭</b>에서 기기를 실제 책상 배치대로 끌어다 놓아요. 놓는 즉시 저장돼요.</li>
+      <li>커서를 화면 끝으로 밀어 보세요. 끝!</li>
+    </ol>
+    <figure class="shot">
+      <img src="assets/canvas.jpg" alt="모니터 배치 탭에서 이 PC, 리눅스, 노트북, 태블릿, 폰을 끌어다 놓은 화면" width="1200" height="562" loading="lazy">
+      <figcaption>모니터 배치 탭: 끌어다 놓으면 그 자리가 경계</figcaption>
+    </figure>
+  </section>
+
+  <section id="troubleshoot" class="section">
+    <h2>연결이 안 될 때</h2>
+    <div class="faq">
+      <details>
+        <summary>기기 추가 목록에 수신 기기가 안 떠요</summary>
+        <p>수신 기기가 대기 중인지, 두 기기가 같은 네트워크(Wi-Fi)인지 확인하세요. 조작 기기에서 연결 탭에 다시 들어가 목록을 새로 받아 보세요. 그래도 안 되면 IP로 직접 연결할 수 있어요.</p>
+      </details>
+      <details>
+        <summary>온라인으로 뜨는데 연결이 안 돼요</summary>
+        <p>수신 기기의 방화벽이 <b>들어오는 TCP 45654</b>를 막고 있을 가능성이 커요. 기기 발견 신호는 나가는 방향이라 목록에는 떠도 연결만 막혀요.</p>
+        <p><b>리눅스</b>: <code>sudo ufw allow 45654/tcp</code>로 열어 주세요. <b>Windows</b>: Snapfield가 시작할 때 규칙을 스스로 등록해요. 다시 실행해 보고, 회사 PC라면 보안 프로그램이 따로 막고 있지 않은지 확인하세요.</p>
+      </details>
+      <details>
+        <summary>커서가 왔다 갔다 하거나 사라져요</summary>
+        <p>Mouse Without Borders 같은 다른 입력 공유 프로그램이 함께 켜져 있으면 서로 커서를 빼앗아요. 하나만 켜 두세요. 커서를 잃어버리면 <kbd>Ctrl</kbd> 3번 연타로 내 PC로 돌아와요.</p>
+      </details>
+      <details>
+        <summary>가끔 끊기거나 버벅여요</summary>
+        <p>노트북이 2.4GHz Wi-Fi에 붙어 있으면 지연이 커져요. 5GHz Wi-Fi나 유선으로 연결해 보세요.</p>
+      </details>
+      <details>
+        <summary>연결하자마자 끊겨요</summary>
+        <p>두 기기의 버전이 다를 수 있어요. 조작 기기와 수신 기기를 모두 최신 버전으로 올려 주세요.</p>
+      </details>
+      <details>
+        <summary>안드로이드: 커서가 안 보이거나 입력이 안 돼요</summary>
+        <p>접근성 권한이 켜져 있는지, 폰 화면이 켜져 있는지 확인하세요. 글자 입력은 입력창에서 키보드를 Snapfield 키보드로 바꿔야 해요.</p>
+      </details>
+      <details>
+        <summary>리눅스: <code>Exec format error</code>가 나요</summary>
+        <p>아키텍처가 다른 파일이에요. <code>uname -m</code>이 <code>aarch64</code>면 arm64, <code>x86_64</code>면 x64를 받으세요.</p>
+      </details>
+    </div>
+    <p class="fine">더 자세한 안내는 <a href="https://github.com/Q07K/Snapfield/blob/main/docs/install-guide.md">설치 가이드</a>에 있어요. 문제가 계속되면 <a href="https://github.com/Q07K/Snapfield/issues">GitHub 이슈</a>로 알려 주세요.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>Snapfield <span id="footer-version"></span></span>
+  <a href="https://github.com/Q07K/Snapfield">GitHub</a>
+  <a href="https://github.com/Q07K/Snapfield/releases">릴리스</a>
+</footer>
+
+</body>
+</html>

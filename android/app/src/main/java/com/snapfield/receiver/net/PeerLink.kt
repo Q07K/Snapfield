@@ -62,6 +62,8 @@ class PeerLink(
     companion object {
         /** Silence after the first beat that counts as a dead controller (desktop: 7 s too). */
         const val HEARTBEAT_TIMEOUT_MS = 7000
+        /** The controller's beat interval; used only while a slow frame streams in. */
+        const val HEARTBEAT_INTERVAL_MS = 2000L
     }
 
     fun listen() {
@@ -167,7 +169,7 @@ class PeerLink(
                 val len = readIntLe(input)
                 if (len < 24 || len > 96 * 1024 * 1024) break
                 val buf = ByteArray(len)
-                input.readFully(buf)
+                readFrameBody(input, buf)
 
                 val ctr = ByteBuffer.wrap(buf, 0, 8).order(ByteOrder.BIG_ENDIAN).long
                 if (ctr < recvCtr) break // replay / reorder — drop the link
@@ -208,14 +210,38 @@ class PeerLink(
     // own, so the controller hears us as long as we are reading — a phone whose
     // CPU is asleep can't miss a timer it never had. An old controller sends no
     // beats: nothing is armed, the link behaves as before.
+    //
+    // A beat can't overtake a large frame on the controller's single writer:
+    // while a big clipboard image streams in slowly, no beat arrives to echo,
+    // and the controller would hear 7 s of nothing from us. So while a frame
+    // body is still arriving we also send a beat every interval — still driven
+    // by our own reads, not a timer.
     @Volatile private var beatArmed = false // reader thread writes; volatile for clarity
+    private var lastBeatSentNs = 0L          // reader thread only
 
     private fun onBeat() {
         if (!beatArmed) {
             beatArmed = true
             socket?.soTimeout = HEARTBEAT_TIMEOUT_MS
         }
+        sendBeat()
+    }
+
+    private fun sendBeat() {
+        lastBeatSentNs = System.nanoTime()
         send(NetMessage.BEAT)
+    }
+
+    /** readFully in chunks, beating while a slow frame is still coming in. */
+    private fun readFrameBody(input: DataInputStream, buf: ByteArray) {
+        var off = 0
+        while (off < buf.size) {
+            val n = input.read(buf, off, minOf(buf.size - off, 64 * 1024))
+            if (n < 0) throw java.io.EOFException("peer closed mid-frame")
+            off += n
+            if (beatArmed && off < buf.size &&
+                System.nanoTime() - lastBeatSentNs >= HEARTBEAT_INTERVAL_MS * 1_000_000L) sendBeat()
+        }
     }
 
     private fun fireDisconnected(reason: String) {

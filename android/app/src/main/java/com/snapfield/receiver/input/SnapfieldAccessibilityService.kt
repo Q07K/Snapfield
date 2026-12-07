@@ -240,6 +240,10 @@ class SnapfieldAccessibilityService : AccessibilityService() {
         }
     }
 
+    /** Selects an enabled keyboard by id (Android 11+); see [KeyboardSwitch]. */
+    fun switchKeyboard(id: String): Boolean =
+        android.os.Build.VERSION.SDK_INT >= 30 && softKeyboardController.switchToInputMethod(id)
+
     /** Win key on the PC → the phone's home. */
     fun goHome() = main.post {
         try { performGlobalAction(GLOBAL_ACTION_HOME) } catch (_: Exception) {}

@@ -28,10 +28,35 @@ object Prefs {
         sp(context).edit().putBoolean("keepAwakeControlled", on).apply()
 
     /** The user agreed to the in-app accessibility disclosure (Play's prominent
-    /// disclosure rule): set by the "동의" button, never by dismissing it. */
-    fun a11yConsent(context: Context) = sp(context).getBoolean("a11yConsent", false)
+    /// disclosure rule): set by the "동의" button, never by dismissing it.
+    /// Versioned: 1 = cursor, gestures, keep-awake, PrtSc; 2 adds switching the
+    /// keyboard. A use added to the disclosure needs a fresh "동의" before the
+    /// app relies on it, so the keyboard switch checks for 2. */
+    const val A11Y_CONSENT_VERSION = 2
+
+    fun a11yConsentVersion(context: Context): Int {
+        val s = sp(context)
+        return s.getInt("a11yConsentVersion", if (s.getBoolean("a11yConsent", false)) 1 else 0)
+    }
+    fun a11yConsent(context: Context) = a11yConsentVersion(context) > 0
     fun setA11yConsent(context: Context) =
-        sp(context).edit().putBoolean("a11yConsent", true).apply()
+        sp(context).edit().putBoolean("a11yConsent", true).putInt("a11yConsentVersion", A11Y_CONSENT_VERSION).apply()
+    /** Consented to the current disclosure text, keyboard switching included. */
+    fun a11yConsentCurrent(context: Context) = a11yConsentVersion(context) >= A11Y_CONSENT_VERSION
+
+    /** Switch to the Snapfield keyboard while the PC cursor is here and back
+    /// when it leaves (Android 11+, needs the current consent). Default on. */
+    fun autoKeyboard(context: Context) = sp(context).getBoolean("autoKeyboard", true)
+    fun setAutoKeyboard(context: Context, on: Boolean) =
+        sp(context).edit().putBoolean("autoKeyboard", on).apply()
+
+    /** The keyboard to go back to after Snapfield switched away from it; null
+    /// when the current keyboard is the user's own choice. Persisted so a
+    /// killed process can still restore it (the Snapfield keyboard draws no
+    /// keys, so a missed restore would leave the phone without a keyboard). */
+    fun restoreIme(context: Context): String? = sp(context).getString("restoreIme", null)
+    fun setRestoreIme(context: Context, id: String?) =
+        sp(context).edit().apply { if (id == null) remove("restoreIme") else putString("restoreIme", id) }.commit()
 
     /** PC cursor size on this device: 0 small, 1 medium (default), 2 large. */
     const val CURSOR_SIZES = 3

@@ -43,6 +43,10 @@ class ReceiverService : Service() {
         @Volatile var stateKind = "off"
         @Volatile var controllerName: String? = null
 
+        private const val NOTICE_CHANNEL = "notice"
+        private const val NOTICE_A11Y = 2
+        private const val NOTICE_KEYBOARD = 3
+
         fun start(context: Context) {
             context.startForegroundService(Intent(context, ReceiverService::class.java))
         }
@@ -148,7 +152,11 @@ class ReceiverService : Service() {
             MsgType.MouseWheel -> SnapfieldAccessibilityService.instance?.onWheel(msg.wheelDelta, msg.horizontal)
             MsgType.ControlEnter -> {
                 stateKind = "live"
-                SnapfieldAccessibilityService.instance?.showCursor()
+                keyboardNoticeShown = false
+                val a11y = SnapfieldAccessibilityService.instance
+                if (a11y != null) { a11y.showCursor(); cancelNotice(NOTICE_A11Y) }
+                else showNotice(NOTICE_A11Y, "커서가 보이지 않나요?",
+                    "접근성 권한이 꺼져 있어 PC 커서를 그리지 못합니다. 눌러서 켜 주세요.")
                 applyKeepAwake() // the screen must not sleep under the PC cursor
                 setStatus("조작 기기가 이 화면을 넘겨받았습니다.")
             }
@@ -304,7 +312,47 @@ class ReceiverService : Service() {
             vk == 0xB1 && down -> { mediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS); return }
             vk in intArrayOf(0x2C, 0x1B, 0x5B, 0x5C, 0xAD, 0xAE, 0xAF, 0xB0, 0xB1, 0xB3) -> return // their key-ups
         }
-        com.snapfield.receiver.input.SnapfieldImeService.instance?.onKey(vk, down)
+        val ime = com.snapfield.receiver.input.SnapfieldImeService.instance
+        if (ime != null) { ime.onKey(vk, down); return }
+        // Typing needs the Snapfield keyboard selected; say so once per visit
+        // instead of dropping keys without a word.
+        if (down && !keyboardNoticeShown) {
+            keyboardNoticeShown = true
+            showNotice(NOTICE_KEYBOARD, "PC 키 입력을 받으려면",
+                "입력할 때 Snapfield 키보드로 바꿔 주세요. 눌러서 키보드를 고릅니다.",
+                Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_PICK_KEYBOARD, true))
+        }
+    }
+
+    // ── notices: input that would otherwise vanish silently ───────────────────
+    @Volatile private var keyboardNoticeShown = false
+
+    private fun showNotice(id: Int, title: String, text: String,
+                           intent: Intent = Intent(this, MainActivity::class.java)) {
+        try {
+            val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            nm.createNotificationChannel(
+                NotificationChannel(NOTICE_CHANNEL, "설정 안내", NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = "커서나 키 입력이 막혔을 때 무엇을 켜야 하는지 알려 줍니다"
+                    setSound(null, null)
+                }
+            )
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            val open = PendingIntent.getActivity(this, id, intent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            nm.notify(id, Notification.Builder(this, NOTICE_CHANNEL)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(Notification.BigTextStyle().bigText(text))
+                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build())
+        } catch (_: Exception) { /* notifications blocked: the app screen still shows the steps */ }
+    }
+
+    private fun cancelNotice(id: Int) {
+        try { (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(id) } catch (_: Exception) {}
     }
 
     private fun adjustVolume(direction: Int) = main.post {

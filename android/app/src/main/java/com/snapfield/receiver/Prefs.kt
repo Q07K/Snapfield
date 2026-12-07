@@ -33,6 +33,20 @@ object Prefs {
     fun setA11yConsent(context: Context) =
         sp(context).edit().putBoolean("a11yConsent", true).apply()
 
+    /** PC cursor size on this device: 0 small, 1 medium (default), 2 large. */
+    const val CURSOR_SIZES = 3
+    /** dp per arrow grid unit for each size (the arrow is 32 units tall:
+    /// 24dp / 36dp / 48dp). */
+    private val cursorUnitDp = floatArrayOf(0.75f, 1.125f, 1.5f)
+
+    fun cursorSize(context: Context) = sp(context).getInt("cursorSize", 1).coerceIn(0, 2)
+    fun setCursorSize(context: Context, size: Int) =
+        sp(context).edit().putInt("cursorSize", size.coerceIn(0, 2)).apply()
+
+    /** Pixels per arrow grid unit for the chosen size on this screen. */
+    fun cursorUnitPx(context: Context) =
+        cursorUnitDp[cursorSize(context)] * context.resources.displayMetrics.density
+
     /** Keep the screen on the whole time the receiver runs (battery-hungry). */
     fun keepAwakeAlways(context: Context) = sp(context).getBoolean("keepAwakeAlways", false)
     fun setKeepAwakeAlways(context: Context, on: Boolean) =

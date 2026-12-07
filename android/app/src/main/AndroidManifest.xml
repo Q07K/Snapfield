@@ -30,6 +30,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Cursor size and keep-awake, opened from the main panel's 설정 button. -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false" />
+
         <!-- The listening session survives leaving the app, like the desktop tray. -->
         <service
             android:name=".ReceiverService"

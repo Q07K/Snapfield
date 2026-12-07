@@ -132,6 +132,41 @@ public class NetMessageTests
         Assert.Equal(12, (int)MsgType.CursorPing);
         Assert.Equal(13, (int)MsgType.SwitcherShow);
         Assert.Equal(14, (int)MsgType.SwitcherHide);
+        Assert.Equal(15, (int)MsgType.Heartbeat);
+    }
+
+    [Fact]
+    public void Heartbeat_IsOneBinaryByte()
+    {
+        var buf = new byte[NetMessage.MaxBinaryLength];
+        Assert.True(NetMessage.Beat().TryEncodeBinary(buf, out var len));
+        Assert.Equal(1, len);
+        Assert.Equal(0x05, buf[0]); // Android mirrors this tag
+        Assert.Equal(MsgType.Heartbeat, NetMessage.FromBody(buf.AsSpan(0, 1))!.Type);
+        Assert.Null(NetMessage.FromBody(new byte[] { 0x05, 0x00 })); // wrong length
+    }
+
+    [Fact]
+    public void Hello_AnnouncesHeartbeats_AndTheFlagRoundTrips()
+    {
+        var hello = NetMessage.Hello("PC-1", Array.Empty<MonitorState>());
+        Assert.True(hello.Heartbeat);
+        Assert.True(NetMessage.FromBody(hello.ToJson())!.Heartbeat);
+
+        // An old build's Hello has no flag: the peer must read it as "no beats".
+        var old = NetMessage.FromBody("{\"MachineId\":\"old\"}"u8);
+        Assert.Equal(MsgType.Hello, old!.Type);
+        Assert.False(old.Heartbeat);
+    }
+
+    /// <summary>What an older build does with the new pieces: an unknown JSON
+    /// field is skipped and an unknown message number decodes without throwing
+    /// (the app's switch has no arm for it, so it is a no-op).</summary>
+    [Fact]
+    public void UnknownFieldsAndTypes_DecodeWithoutThrowing()
+    {
+        Assert.Equal(MsgType.Hello, NetMessage.FromBody("{\"Type\":0,\"Future\":true}"u8)!.Type);
+        Assert.Equal(99, (int)NetMessage.FromBody("{\"Type\":99}"u8)!.Type);
     }
 
     [Theory]

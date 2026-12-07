@@ -22,6 +22,7 @@ public enum MsgType
     CursorPing,     // X, Y — play a landing pulse there (machine-switch jump feedback)
     SwitcherShow,   // Text = '\n'-joined machine ids, X = selected index — show/update the switcher strip
     SwitcherHide,   // hide the switcher strip
+    Heartbeat,      // liveness beat (binary tag 0x05) — consumed by PeerLink, never raised to the app
 }
 
 /// <summary>One file shared over the clipboard (name + base64-encoded content).</summary>
@@ -53,9 +54,13 @@ public sealed record NetMessage
     public string? Text { get; init; }
     public string? Pin { get; init; }
     public SharedFile[]? Files { get; init; }
+    /// <summary>On Hello: "I understand heartbeats — send them to me" (v0.17.6+).
+    /// A peer that never announces it gets no heartbeats, so an older build sees
+    /// exactly the traffic it always did; older decoders skip the unknown field.</summary>
+    public bool Heartbeat { get; init; }
 
     public static NetMessage Hello(string machineId, MonitorState[] monitors, string? pin = null) =>
-        new() { Type = MsgType.Hello, MachineId = machineId, Monitors = monitors, Pin = pin };
+        new() { Type = MsgType.Hello, MachineId = machineId, Monitors = monitors, Pin = pin, Heartbeat = true };
 
     public static NetMessage ClipboardText(string text) => new() { Type = MsgType.Clipboard, Text = text };
     public static NetMessage ClipboardPng(byte[] png) => new() { Type = MsgType.ClipboardImage, Text = Convert.ToBase64String(png) };
@@ -75,6 +80,7 @@ public sealed record NetMessage
     public static NetMessage SwitcherShowMsg(string machines, int selected) =>
         new() { Type = MsgType.SwitcherShow, Text = machines, X = selected };
     public static NetMessage SwitcherHideMsg() => new() { Type = MsgType.SwitcherHide };
+    public static NetMessage Beat() => new() { Type = MsgType.Heartbeat };
 
     // ── binary fast-path ─────────────────────────────────────────────────────
     // Messages that flow at input rate (cursor at mouse-polling frequency, plus
@@ -89,6 +95,9 @@ public sealed record NetMessage
     private const byte BinButton = 0x02; // [tag][button:u8][down:u8]           = 3
     private const byte BinWheel  = 0x03; // [tag][delta:i32][horizontal:u8]     = 6
     private const byte BinKey    = 0x04; // [tag][vk:i32][scan:i32][flags:u8]   = 10
+    // An older decoder sends this tag down the JSON path, fails to parse it and
+    // returns null — ignored. (It only goes to peers whose Hello asked for it.)
+    private const byte BinBeat   = 0x05; // [tag]                                = 1
 
     /// <summary>Encodes a high-rate message into its fixed binary form. Returns
     /// false for message types that go as JSON. <paramref name="dest"/> must be
@@ -121,6 +130,10 @@ public sealed record NetMessage
                 BinaryPrimitives.WriteInt32LittleEndian(dest[5..], Scan);
                 dest[9] = (byte)((Down ? 1 : 0) | (Extended ? 2 : 0));
                 written = 10;
+                return true;
+            case MsgType.Heartbeat:
+                dest[0] = BinBeat;
+                written = 1;
                 return true;
             default:
                 written = 0;
@@ -161,6 +174,8 @@ public sealed record NetMessage
                     BinaryPrimitives.ReadInt32LittleEndian(body[5..]),
                     (body[9] & 1) != 0,
                     (body[9] & 2) != 0);
+            case BinBeat:
+                return body.Length == 1 ? Beat() : null;
             default:
                 try { return JsonSerializer.Deserialize(body, NetMessageJsonContext.Default.NetMessage); }
                 catch (JsonException) { return null; }

@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Tests shorten PeerLink's heartbeat timings. -->
+    <InternalsVisibleTo Include="Snapfield.Core.Tests" />
+  </ItemGroup>
+
 </Project>

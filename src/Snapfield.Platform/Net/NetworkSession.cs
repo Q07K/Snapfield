@@ -38,7 +38,7 @@ public sealed class NetworkSession : IDisposable
     private InputEngine? _engine;          // controller only, shared across peers
     private string? _activeRemote;         // machine the cursor is currently on
     private ClipboardMonitor? _clipboard;
-    private string _lastAppliedClipboard = "";
+    private readonly ClipboardEcho _clipEcho = new(); // #6: stop loops with other clipboard syncs
     private Beacon? _beacon;               // receiver only
     private long _rxCount;
     private int _lastRxTick;               // throttles ReceiverActivity UI updates
@@ -194,11 +194,12 @@ public sealed class NetworkSession : IDisposable
             case MsgType.ControlEnter: DiagLog.Write("ctl", "controller entered this PC"); Status?.Invoke("조작 기기가 이 화면을 넘겨받았습니다."); break;
             case MsgType.ControlLeave: DiagLog.Write("ctl", "controller left this PC"); Status?.Invoke("조작 기기가 이 화면을 떠났습니다."); break;
             case MsgType.Clipboard:
-                if (msg.Text is { Length: > 0 } t) { _lastAppliedClipboard = t; ClipboardIO.TrySetText(t); _clipboard?.NoteSelfChange(); }
+                if (msg.Text is { Length: > 0 } t && _clipEcho.ShouldApply(ClipboardEcho.TextKey(t)))
+                { ClipboardIO.TrySetText(t); _clipboard?.NoteSelfChange(); }
                 break;
             case MsgType.ClipboardImage:
                 if (msg.Text is { Length: > 0 } b64)
-                    try { ClipboardIO.TrySetImagePng(Convert.FromBase64String(b64)); _clipboard?.NoteSelfChange(); } catch { }
+                    try { ApplyClipboardImage(Convert.FromBase64String(b64)); } catch { }
                 break;
             case MsgType.ClipboardFiles:
                 if (msg.Files is { Length: > 0 } files) ReceiveFiles(files);
@@ -388,16 +389,34 @@ public sealed class NetworkSession : IDisposable
     }
 
     // ── clipboard (both roles) ────────────────────────────────────────────────
+    /// <summary>
+    /// A peer's image onto this clipboard. The monitor re-encodes what it reads
+    /// back, so the peer's PNG bytes never match a later echo of the same
+    /// picture; remember the read-back encoding too, which is what an echo
+    /// written back by another sync turns into here.
+    /// </summary>
+    private void ApplyClipboardImage(byte[] png)
+    {
+        if (!_clipEcho.ShouldApply(ClipboardEcho.BytesKey(png))) return;
+        if (!ClipboardIO.TrySetImagePng(png)) return;
+        _clipboard?.NoteSelfChange();
+        if (ClipboardIO.TryGetImagePng(out var readBack)) _clipEcho.Note(ClipboardEcho.BytesKey(readBack));
+    }
+
     private void EnsureClipboard()
     {
         lock (_engineLock)
         {
             if (_clipboard is not null) return;
             _clipboard = new ClipboardMonitor();
-        _clipboard.TextChanged += text => { if (text != _lastAppliedClipboard) Broadcast(NetMessage.ClipboardText(text)); };
-        _clipboard.ImageChanged += png => Broadcast(NetMessage.ClipboardPng(png));
-        _clipboard.FilesChanged += paths => SendFiles(paths);
-        _clipboard.Start();
+            // Claim the echo key only when it really goes out: a copy made with
+            // nobody connected must still go out once a peer is back.
+            _clipboard.TextChanged += text =>
+            { if (ConnectedCount > 0 && _clipEcho.ShouldSend(ClipboardEcho.TextKey(text))) Broadcast(NetMessage.ClipboardText(text)); };
+            _clipboard.ImageChanged += png =>
+            { if (ConnectedCount > 0 && _clipEcho.ShouldSend(ClipboardEcho.BytesKey(png))) Broadcast(NetMessage.ClipboardPng(png)); };
+            _clipboard.FilesChanged += paths => SendFiles(paths);
+            _clipboard.Start();
         }
     }
 

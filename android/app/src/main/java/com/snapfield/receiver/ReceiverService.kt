@@ -19,6 +19,7 @@ import android.view.WindowManager
 import com.snapfield.receiver.input.SnapfieldAccessibilityService
 import com.snapfield.receiver.input.KeyboardSwitch
 import com.snapfield.receiver.net.Beacon
+import com.snapfield.receiver.net.ClipboardEcho
 import com.snapfield.receiver.net.MonitorState
 import com.snapfield.receiver.net.MsgType
 import com.snapfield.receiver.net.NetMessage
@@ -223,9 +224,9 @@ class ReceiverService : Service() {
     // Snapfield keyboard is selected or our activity is up. We also retry at
     // those moments (IME session start / activity resume) to catch copies that
     // happened while reading was blocked.
-    @Volatile private var lastApplied = ""    // last text we wrote (came from the PC)
-    @Volatile private var lastSent = ""       // last text we shipped to the PC
-    @Volatile private var lastImageMd5 = ""   // last image applied OR sent (both directions)
+    // What we just sent or applied, both directions (#6: another clipboard sync,
+    // e.g. Phone Link, otherwise bounces it back as a "new" copy forever).
+    private val clipEcho = ClipboardEcho()
 
     private val clipChanged = ClipboardManager.OnPrimaryClipChangedListener { trySyncClipboard() }
 
@@ -245,12 +246,16 @@ class ReceiverService : Service() {
             if (uri != null) { syncImage(uri); return@post }
             val text = item.coerceToText(this)?.toString() ?: return@post
             if (text.isEmpty() || text.length > 500_000) return@post
-            if (text == lastApplied || text == lastSent) return@post // echo guard, same as desktop
-            lastSent = text
-            link?.send(NetMessage(type = MsgType.Clipboard, text = text))
+            // Claim the echo key only when it really goes out: a copy made while
+            // no PC is connected must still go out once one is.
+            val l = link?.takeIf { peerUp() } ?: return@post
+            if (!clipEcho.shouldSend(ClipboardEcho.textKey(text))) return@post // echo, same rule as desktop
+            l.send(NetMessage(type = MsgType.Clipboard, text = text))
             setStatus("클립보드 전송 (${text.length}자)")
         } catch (_: Exception) { /* read blocked right now — the next window will catch it */ }
     }
+
+    private fun peerUp() = stateKind == "connected" || stateKind == "live"
 
     /** Clipboard image (a content URI) → PNG → the PC clipboard. */
     private fun syncImage(uri: android.net.Uri) {
@@ -259,19 +264,17 @@ class ReceiverService : Service() {
         // byte-stable) and clobber the PC clipboard with the echo.
         if (uri.authority == ClipImageProvider.AUTHORITY) return
         try {
-            // Hash the RAW bytes first: stable for the same source, no re-encode.
+            // Key the RAW bytes: stable for the same source, no re-encode.
             val raw = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return
             if (raw.size > 24 * 1024 * 1024) { setStatus("이미지가 너무 큽니다 — 전송 생략."); return }
-            val rawMd5 = md5(raw)
-            if (rawMd5 == lastImageMd5) return
-            lastImageMd5 = rawMd5
-
             val bmp = android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.size) ?: return
             val out = java.io.ByteArrayOutputStream()
             bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
             val png = out.toByteArray()
             if (png.size > 8 * 1024 * 1024) { setStatus("이미지가 너무 큽니다(>8MB) — 전송 생략."); return }
-            link?.send(NetMessage(type = MsgType.ClipboardImage,
+            val l = link?.takeIf { peerUp() } ?: return
+            if (!clipEcho.shouldSend(ClipboardEcho.bytesKey(raw))) return
+            l.send(NetMessage(type = MsgType.ClipboardImage,
                 text = android.util.Base64.encodeToString(png, android.util.Base64.NO_WRAP)))
             setStatus("클립보드 이미지 전송 (${png.size / 1024}KB)")
         } catch (_: Exception) { /* unreadable image — skip */ }
@@ -279,8 +282,9 @@ class ReceiverService : Service() {
 
     private fun applyClipboard(text: String) = main.post {
         try {
+            // Already had it: rewriting would only wake another sync into echoing it.
+            if (!clipEcho.shouldApply(ClipboardEcho.textKey(text))) return@post
             val cm = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-            lastApplied = text
             cm.setPrimaryClip(ClipData.newPlainText("Snapfield", text))
             setStatus("클립보드 수신 (${text.length}자)")
         } catch (_: Exception) { /* background clipboard write refused on some ROMs */ }
@@ -290,7 +294,7 @@ class ReceiverService : Service() {
     private fun applyClipboardImage(b64: String) = main.post {
         try {
             val png = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
-            lastImageMd5 = md5(png) // the change listener must not bounce it back
+            if (!clipEcho.shouldApply(ClipboardEcho.bytesKey(png))) return@post
             ClipImageProvider.file(this).writeBytes(png)
             val cm = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newUri(contentResolver, "Snapfield", ClipImageProvider.URI))
@@ -407,16 +411,12 @@ class ReceiverService : Service() {
                 return@captureScreenPng
             }
             if (png.size > 8 * 1024 * 1024) { setStatus("캡처가 너무 큽니다(>8MB) — 전송 생략."); return@captureScreenPng }
-            lastImageMd5 = md5(png)
+            clipEcho.note(ClipboardEcho.bytesKey(png))
             link?.send(NetMessage(type = MsgType.ClipboardImage,
                 text = android.util.Base64.encodeToString(png, android.util.Base64.NO_WRAP)))
             setStatus("화면 캡처를 PC 클립보드로 전송 (${png.size / 1024}KB)")
         } ?: setStatus("캡처하려면 접근성 권한이 필요합니다.")
     }
-
-    private fun md5(bytes: ByteArray): String =
-        java.security.MessageDigest.getInstance("MD5").digest(bytes)
-            .joinToString("") { "%02x".format(it) }
 
     // ── plumbing ──────────────────────────────────────────────────────────────
     private fun setStatus(s: String) {

@@ -214,6 +214,12 @@ class ReceiverService : Service() {
     fun trySyncClipboard() = main.post {
         try {
             val cm = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+            // Our own writes (a PC copy landing here, the copied PIN) fire the
+            // change listener too. Reading the clip back makes Android 12+ toast
+            // "Snapfield에서 클립보드 데이터를 붙여넣음" on every PC copy, and it
+            // would only be bounced by the echo guards anyway. The description
+            // is readable without that toast, so check the label first.
+            if (cm.primaryClipDescription?.label == "Snapfield") return@post
             val item = cm.primaryClip?.getItemAt(0) ?: return@post
             val uri = item.uri
             if (uri != null) { syncImage(uri); return@post }

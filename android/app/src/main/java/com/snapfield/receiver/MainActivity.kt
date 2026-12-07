@@ -40,9 +40,12 @@ class MainActivity : Activity() {
     private var heroPulse: ObjectAnimator? = null
 
     private lateinit var checklist: LinearLayout
-    private val stepViews = mutableListOf<Triple<TextView, TextView, LinearLayout>>() // (number, label, row)
+    private class Step(val num: TextView, val label: TextView, val go: TextView, val row: LinearLayout)
+    private val stepViews = mutableListOf<Step>()
 
     private lateinit var codeText: TextView
+    private lateinit var hideButton: Button
+    private lateinit var ipText: TextView
     private var codeHidden = false
 
     private lateinit var startButton: Button
@@ -96,11 +99,13 @@ class MainActivity : Activity() {
         codeCard.addView(codeText)
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         actions.addView(smallButton("복사") { copyPin() })
-        actions.addView(smallButton("가리기") { codeHidden = !codeHidden; refresh(ReceiverService.statusText) }.withStartMargin(dp(6)))
+        hideButton = smallButton("가리기") { codeHidden = !codeHidden; refresh(ReceiverService.statusText) }
+        actions.addView(hideButton.withStartMargin(dp(6)))
         actions.addView(smallButton("재발급…") { confirmRegeneratePin() }.withStartMargin(dp(6)))
         codeCard.addView(actions.withTopMargin(dp(8)))
         codeCard.addView(text("이 기기의 IP", 10f, 0xFF9A9EAD).withTopMargin(dp(12)))
-        codeCard.addView(text(localIps(), 13f, 0xFFEBB257, bold = true, mono = true))
+        ipText = text("", 13f, 0xFFEBB257, bold = true, mono = true)
+        codeCard.addView(ipText)
         root.addView(codeCard.withTopMargin(dp(12)))
 
         // ── keep-awake: a sleeping screen can't take gestures ────────────────
@@ -116,13 +121,26 @@ class MainActivity : Activity() {
         ) { on -> Prefs.setKeepAwakeAlways(this, on); ReceiverService.instance?.refreshKeepAwake() }.withTopMargin(dp(9)))
         root.addView(awakeCard.withTopMargin(dp(12)))
 
-        startButton = Button(this).apply { setOnClickListener { toggleReceiver() } }
-        root.addView(startButton.withTopMargin(dp(12)))
+        startButton = Button(this).apply {
+            isAllCaps = false
+            stateListAnimator = null
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            typeface = Typeface.DEFAULT_BOLD
+            setPadding(dp(16), dp(13), dp(16), dp(13))
+            setOnClickListener { toggleReceiver() }
+        }
+        root.addView(startButton.withTopMargin(dp(14)))
 
         status = text("", 10.5f, 0xFF5B6070)
         root.addView(status.withTopMargin(dp(10)))
 
-        setContentView(android.widget.ScrollView(this).apply { addView(root) })
+        // fillViewport + background: when the content is shorter than the screen
+        // (receiving hides the setup steps) the window's gray default showed below it.
+        setContentView(android.widget.ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(0xFF0A0A11.toInt())
+            addView(root)
+        })
         ReceiverService.listener = { s -> runOnUiThread { refresh(s) } }
     }
 
@@ -194,17 +212,20 @@ class MainActivity : Activity() {
         checklist.visibility = if (setupDone) View.GONE else View.VISIBLE
         if (!setupDone) {
             val current = done.indexOfFirst { !it }
-            stepViews.forEachIndexed { i, (num, label, row) ->
+            stepViews.forEachIndexed { i, step ->
                 val isDone = done[i]
-                num.text = if (isDone) "✓" else "${i + 1}"
-                num.background = GradientDrawable().apply {
+                step.num.text = if (isDone) "✓" else "${i + 1}"
+                step.num.background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
                     setColor(when { isDone -> 0xFF1D3527; i == current -> 0xFF5B87EE; else -> 0xFF1B1C26 }.toInt())
                 }
-                num.setTextColor((if (isDone) 0xFF5FCF8A else if (i == current) 0xFFFFFFFF else 0xFF5B6070).toInt())
-                label.setTextColor((if (isDone) 0xFF6E7286 else 0xFFEAECF6).toInt())
-                row.alpha = if (isDone) 0.6f else 1f
-                row.background = GradientDrawable().apply {
+                step.num.setTextColor((if (isDone) 0xFF5FCF8A else if (i == current) 0xFFFFFFFF else 0xFF5B6070).toInt())
+                step.label.setTextColor((if (isDone) 0xFF6E7286 else 0xFFEAECF6).toInt())
+                // A finished step has nothing left to open.
+                step.go.visibility = if (isDone) View.INVISIBLE else View.VISIBLE
+                step.go.setTextColor((if (i == current) 0xFF5B87EE else 0xFF6E7286).toInt())
+                step.row.alpha = if (isDone) 0.6f else 1f
+                step.row.background = GradientDrawable().apply {
                     setColor(0xFF161620.toInt()); cornerRadius = dp(10).toFloat()
                     setStroke(dp(1), (if (i == current) 0xFF2A3A66 else 0xFF262838).toInt())
                 }
@@ -214,7 +235,16 @@ class MainActivity : Activity() {
         // Code, start/stop, status line.
         val pin = Prefs.pin(this)
         codeText.text = if (codeHidden) "• • • • • •" else pin.chunked(1).joinToString(" ")
-        startButton.text = if (ReceiverService.running) "수신 중지" else "수신 시작 (연결 대기)"
+        hideButton.text = if (codeHidden) "보이기" else "가리기"
+        ipText.text = localIps() // Wi-Fi can change while the app is open
+        val running = ReceiverService.running
+        startButton.text = if (running) "수신 중지" else "수신 시작 (연결 대기)"
+        startButton.setTextColor((if (running) 0xFFE46D6D else 0xFFFFFFFF).toInt())
+        startButton.background = GradientDrawable().apply {
+            cornerRadius = dp(12).toFloat()
+            if (running) { setColor(0xFF161620.toInt()); setStroke(dp(1), 0xFF3A2A30.toInt()) }
+            else setColor(0xFF5B87EE.toInt())
+        }
         status.text = statusText
     }
 
@@ -263,12 +293,15 @@ class MainActivity : Activity() {
             setOnClickListener { onTap() }
         }
         checklist.addView(row.withTopMargin(if (stepViews.isEmpty()) 0 else dp(6)))
-        stepViews.add(Triple(num, label, row))
+        stepViews.add(Step(num, label, go, row))
     }
 
     private fun switchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit): LinearLayout {
+        val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
         val sw = Switch(this).apply {
             isChecked = checked
+            thumbTintList = android.content.res.ColorStateList(states, intArrayOf(0xFF5B87EE.toInt(), 0xFF9A9EAD.toInt()))
+            trackTintList = android.content.res.ColorStateList(states, intArrayOf(0xFF2A3A66.toInt(), 0xFF2C2F44.toInt()))
             setOnCheckedChangeListener { _, on -> onChange(on) }
         }
         return LinearLayout(this).apply {
@@ -285,9 +318,15 @@ class MainActivity : Activity() {
 
     private fun smallButton(label: String, onTap: () -> Unit) = Button(this).apply {
         text = label
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-        minHeight = 0; minimumHeight = 0
-        setPadding(dp(12), dp(6), dp(12), dp(6))
+        isAllCaps = false
+        stateListAnimator = null
+        setTextColor(0xFFEAECF6.toInt())
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+        minHeight = 0; minimumHeight = 0; minWidth = dp(64); minimumWidth = dp(64)
+        setPadding(dp(14), dp(8), dp(14), dp(8))
+        background = GradientDrawable().apply {
+            setColor(0xFF1E2030.toInt()); cornerRadius = dp(8).toFloat(); setStroke(dp(1), 0xFF2C2F44.toInt())
+        }
         setOnClickListener { onTap() }
     }
 
@@ -315,8 +354,11 @@ class MainActivity : Activity() {
         }
 
     private fun <T : View> T.withTopMargin(px: Int): T {
+        // Keep a height set earlier (the 1dp divider): an empty View left at
+        // WRAP_CONTENT measures 0 in a scroll, or the whole viewport with fillViewport.
         layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            layoutParams?.height ?: LinearLayout.LayoutParams.WRAP_CONTENT,
         ).apply { topMargin = px }
         return this
     }

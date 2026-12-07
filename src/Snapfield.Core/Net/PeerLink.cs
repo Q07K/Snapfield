@@ -54,6 +54,20 @@ public sealed class PeerLink : IDisposable
     private const double SlowWriteMs = 20;
     private const double SlowQueueMs = 20;
 
+    // Heartbeat (v0.17.6+). A peer whose Hello says Heartbeat=true gets a beat
+    // every interval, on a fixed cadence whatever else is flowing — an Android
+    // receiver only echoes beats, so they must not pause during busy control.
+    // Once the first beat arrives we know the peer sends them, and a socket read
+    // timeout turns that much silence into a disconnect. It counts any bytes,
+    // so a large clipboard frame still streaming in is not mistaken for death.
+    // Old peers never announce, never get beats and never arm the timeout:
+    // their link behaves exactly as before (TCP keepalive).
+    internal int HeartbeatIntervalMs { get; init; } = 2000;
+    internal int HeartbeatTimeoutMs { get; init; } = 7000;
+    private static readonly NetMessage BeatMessage = NetMessage.Beat();
+    private volatile bool _peerWantsBeats; // set by the reader, read by the writer
+    private bool _beatArmed;               // reader thread only
+
     private TcpListener? _listener;
     private TcpClient? _client;
     private NetworkStream? _stream;
@@ -141,7 +155,7 @@ public sealed class PeerLink : IDisposable
         try
         {
             Handshake(initiator, pin);
-            _client!.ReceiveTimeout = 0; // past the handshake, silence is allowed
+            _client!.ReceiveTimeout = 0; // past the handshake, silence is allowed — until the peer beats (ReadLoop)
         }
         catch (AuthenticationFailure)
         {
@@ -232,11 +246,25 @@ public sealed class PeerLink : IDisposable
         using var json = new Utf8JsonWriter(body);
         var bin = new byte[NetMessage.MaxBinaryLength];
         var frame = new byte[1024]; // grows to the largest message seen
+        var nextBeat = Environment.TickCount64 + HeartbeatIntervalMs;
         try
         {
-            foreach (var queued in queue.GetConsumingEnumerable())
+            while (!queue.IsCompleted)
             {
-                var message = queued;
+                NetMessage? message;
+                var now = Environment.TickCount64;
+                if (now >= nextBeat)
+                {
+                    nextBeat = now + HeartbeatIntervalMs;
+                    if (!_peerWantsBeats) continue;
+                    message = BeatMessage;
+                }
+                else if (queue.TryTake(out var queued, (int)(nextBeat - now)))
+                {
+                    message = queued;
+                }
+                else continue; // beat due, or the queue completed (loop condition)
+
                 if (ReferenceEquals(message, CursorMarker))
                 {
                     message = Interlocked.Exchange(ref _pendingCursor, null);
@@ -308,8 +336,26 @@ public sealed class PeerLink : IDisposable
                 _recv!.Decrypt(nonce, ct, tag, plain.AsSpan(0, ct.Length));
 
                 var msg = NetMessage.FromBody(plain.AsSpan(0, ct.Length));
-                if (msg is not null) MessageReceived?.Invoke(msg);
+                if (msg is null) continue;
+                if (msg.Type == MsgType.Heartbeat)
+                {
+                    if (!_beatArmed)
+                    {
+                        // The peer beats: from now on this much silence is death.
+                        _beatArmed = true;
+                        _client!.ReceiveTimeout = HeartbeatTimeoutMs;
+                        DiagLog.Write("link", $"HEARTBEAT armed {_peerName} timeout={HeartbeatTimeoutMs}ms");
+                    }
+                    continue; // link plumbing — the app never sees beats
+                }
+                if (msg.Type == MsgType.Hello && msg.Heartbeat) _peerWantsBeats = true;
+                MessageReceived?.Invoke(msg);
             }
+        }
+        catch (IOException ex) when (_beatArmed && ex.InnerException is SocketException { SocketErrorCode: SocketError.TimedOut })
+        {
+            FireDisconnected($"상대 기기 응답 없음 ({HeartbeatTimeoutMs / 1000.0:0.#}초 동안 신호 없음)");
+            return;
         }
         catch (Exception ex) { FireDisconnected(ex.Message); return; }
         FireDisconnected("peer closed the connection");

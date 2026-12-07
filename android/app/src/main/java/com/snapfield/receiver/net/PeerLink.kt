@@ -5,6 +5,7 @@ import java.io.DataOutputStream
 import java.io.IOException
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketTimeoutException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.security.KeyFactory
@@ -57,6 +58,11 @@ class PeerLink(
     }
 
     class AuthenticationFailure : Exception()
+
+    companion object {
+        /** Silence after the first beat that counts as a dead controller (desktop: 7 s too). */
+        const val HEARTBEAT_TIMEOUT_MS = 7000
+    }
 
     fun listen() {
         Thread({
@@ -132,7 +138,7 @@ class PeerLink(
             sendExec.execute {
                 if (closed.get()) return@execute
                 try {
-                    val plain = message.toJsonBytes()
+                    val plain = message.toBody()
                     val ctr = sendCtr++ // this thread owns the counter
                     val cipher = Cipher.getInstance("AES/GCM/NoPadding")
                     cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(128, nonceFor(ctr)))
@@ -175,13 +181,41 @@ class PeerLink(
                 val rest = cipher.doFinal(buf, 8, 16)
                 val plain = if (part.isEmpty()) rest else part + rest
 
-                NetMessage.fromBody(plain, plain.size)?.let(onMessage)
+                val msg = NetMessage.fromBody(plain, plain.size) ?: continue
+                if (msg.type == MsgType.Heartbeat) {
+                    onBeat()
+                    continue // link plumbing — the service never sees beats
+                }
+                onMessage(msg)
             }
+        } catch (e: SocketTimeoutException) {
+            // Armed by the first beat: the controller went quiet (slept, lost
+            // Wi-Fi). Close now so the service restores the keyboard and relistens.
+            try { socket?.close() } catch (_: Exception) {}
+            fireDisconnected("조작 기기 응답 없음 (${HEARTBEAT_TIMEOUT_MS / 1000}초 동안 신호 없음)")
+            return
         } catch (e: Exception) {
             fireDisconnected(e.message ?: "read failed")
             return
         }
         fireDisconnected("peer closed the connection")
+    }
+
+    // ── heartbeat (v0.17.6+) ──────────────────────────────────────────────────
+    // Our Hello asks a v0.17.6+ controller for a beat every 2 s. The first one
+    // arms a socket read timeout: that much silence (any bytes count) means the
+    // controller is gone. Each beat is echoed rather than sent on a timer of our
+    // own, so the controller hears us as long as we are reading — a phone whose
+    // CPU is asleep can't miss a timer it never had. An old controller sends no
+    // beats: nothing is armed, the link behaves as before.
+    @Volatile private var beatArmed = false // reader thread writes; volatile for clarity
+
+    private fun onBeat() {
+        if (!beatArmed) {
+            beatArmed = true
+            socket?.soTimeout = HEARTBEAT_TIMEOUT_MS
+        }
+        send(NetMessage.BEAT)
     }
 
     private fun fireDisconnected(reason: String) {

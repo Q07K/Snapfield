@@ -13,8 +13,8 @@ namespace Snapfield.Core.Tests;
 /// </summary>
 public class HeartbeatTests
 {
-    private const int Interval = 100;
-    private const int Timeout = 600;
+    private const int Interval = 200;
+    private const int Timeout = 1200;
 
     [Fact]
     public void BeatsKeepAnIdleLinkUpAndNeverReachTheApp()

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 설치 안내와 문제 해결
+    url: https://github.com/Q07K/Snapfield/blob/main/docs/install-guide.md#6-문제-해결
+    about: 자주 겪는 증상과 해결 방법을 먼저 확인해 보세요.
+  - name: 다운로드 페이지
+    url: https://q07k.github.io/Snapfield/
+    about: 최신 Windows 앱과 안드로이드·리눅스 수신 앱을 받습니다.

@@ -62,7 +62,10 @@ class ReceiverService : Service() {
     override fun onCreate() {
         super.onCreate()
         instance = this
-        startForeground(1, buildNotification())
+        if (Build.VERSION.SDK_INT >= 29)
+            startForeground(1, buildNotification(), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        else
+            startForeground(1, buildNotification())
         running = true
         stateKind = "waiting"
         beacon = Beacon(deviceName(), PORT).also { it.start() }

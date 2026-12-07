@@ -27,6 +27,12 @@ object Prefs {
     fun setKeepAwakeControlled(context: Context, on: Boolean) =
         sp(context).edit().putBoolean("keepAwakeControlled", on).apply()
 
+    /** The user agreed to the in-app accessibility disclosure (Play's prominent
+    /// disclosure rule): set by the "동의" button, never by dismissing it. */
+    fun a11yConsent(context: Context) = sp(context).getBoolean("a11yConsent", false)
+    fun setA11yConsent(context: Context) =
+        sp(context).edit().putBoolean("a11yConsent", true).apply()
+
     /** Keep the screen on the whole time the receiver runs (battery-hungry). */
     fun keepAwakeAlways(context: Context) = sp(context).getBoolean("keepAwakeAlways", false)
     fun setKeepAwakeAlways(context: Context, on: Boolean) =

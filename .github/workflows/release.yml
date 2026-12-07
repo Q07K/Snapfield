@@ -182,3 +182,30 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.apk
+
+      # Play upload bundle. Runs after the APK is attached, so a failing aab
+      # never leaves a release without its APK. Same versionCode as the APK, so
+      # a Play install and a sideloaded APK of one tag are the same build.
+      # Never debug-signed: Play would reject it, and a wrong key on a first
+      # upload is hard to undo.
+      - name: Build AAB (Play)
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "${ANDROID_KEYSTORE_FILE:-}" ]; then
+            echo "::error::ANDROID_KEYSTORE_B64 secret missing - refusing to build a debug-signed aab"; exit 1
+          fi
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then VERSION="${GITHUB_REF_NAME#v}"; else VERSION="0.0.0-dev"; fi
+          gradle -p android bundleRelease -PversionName="$VERSION" -PversionCode=${{ github.run_number }}
+          mkdir -p dist-aab
+          cp android/app/build/outputs/bundle/release/*.aab "dist-aab/Snapfield-${GITHUB_REF_NAME}.aab"
+          ls dist-aab
+
+      # Kept off the public release (users install the APK or use Play):
+      # download it from this run's artifacts and upload it in Play Console.
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Snapfield-aab
+          path: dist-aab/*.aab

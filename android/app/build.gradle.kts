@@ -5,12 +5,12 @@ plugins {
 
 android {
     namespace = "com.snapfield.receiver"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.snapfield.receiver"
         minSdk = 26 // adaptive icons + dispatchGesture floor
-        targetSdk = 34
+        targetSdk = 36
         // CI passes the release tag in; local builds get a dev marker.
         versionName = (project.findProperty("versionName") as String?) ?: "0.0.0-dev"
         versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1

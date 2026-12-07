@@ -6,7 +6,13 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- connectedDevice: the session is a live link to the user's PC over the
+         network. Android 14+ also wants one network/Wi-Fi permission from its
+         prerequisite list before this type may start; CHANGE_NETWORK_STATE is
+         that one (normal permission, no prompt). dataSync was the wrong fit
+         (it is for transfers, and is capped at 6 h a day from Android 15). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
@@ -28,7 +34,7 @@
         <service
             android:name=".ReceiverService"
             android:exported="false"
-            android:foregroundServiceType="dataSync" />
+            android:foregroundServiceType="connectedDevice" />
 
         <!-- Clipboard images arrive as URIs on Android — this serves the last
              PNG the PC sent; the system clipboard brokers read access. -->

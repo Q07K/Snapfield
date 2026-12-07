@@ -16,6 +16,7 @@ import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.WindowInsets
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.LinearLayout
@@ -85,7 +86,7 @@ class MainActivity : Activity() {
         // ── setup checklist: the four gates, in order, until they're done ────
         checklist = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         addStep("수신 시작") { toggleReceiver(startOnly = true) }
-        addStep("접근성 권한 켜기 (커서·탭)") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        addStep("접근성 권한 켜기 (커서·탭)") { openAccessibilitySettings() }
         addStep("Snapfield 키보드 켜기") { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
         addStep("입력할 때 키보드 전환") {
             (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
@@ -136,11 +137,35 @@ class MainActivity : Activity() {
 
         // fillViewport + background: when the content is shorter than the screen
         // (receiving hides the setup steps) the window's gray default showed below it.
-        setContentView(android.widget.ScrollView(this).apply {
+        val scroll = android.widget.ScrollView(this).apply {
             isFillViewport = true
             setBackgroundColor(0xFF0A0A11.toInt())
             addView(root)
-        })
+        }
+        // targetSdk 35+ draws under the status and navigation bars on Android 15+
+        // (edge-to-edge, no opt-out at 36); older versions keep fitting the
+        // window to the bars as before. Pad by the bars there, keeping the old
+        // spacing below them. The top inset
+        // pads the ScrollView itself (clipped), so scrolled content stops under
+        // the status bar instead of running over the clock; the bottom one pads
+        // the content, which may scroll behind the gesture bar as usual.
+        if (Build.VERSION.SDK_INT >= 35) {
+            scroll.clipToPadding = true
+            scroll.setOnApplyWindowInsetsListener { v, insets ->
+                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                v.setPadding(bars.left, bars.top, bars.right, 0)
+                root.setPadding(dp(22), dp(40), dp(22), dp(22) + bars.bottom)
+                insets
+            }
+        }
+        setContentView(scroll)
+        // targetSdk 36: Android 16 no longer calls onBackPressed() (predictive
+        // back), so back finished the panel. Keep "back = to the background"
+        // there too; older versions still go through onBackPressed below.
+        if (Build.VERSION.SDK_INT >= 33)
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT
+            ) { moveTaskToBack(true) }
         ReceiverService.listener = { s -> runOnUiThread { refresh(s) } }
     }
 
@@ -255,6 +280,35 @@ class MainActivity : Activity() {
         startButton.postDelayed({ refresh(ReceiverService.statusText) }, 300L)
     }
 
+    /** Play's prominent-disclosure rule for accessibility services: say in the
+    /// app what the service does with the screen, and get an explicit "동의"
+    /// before sending the user to turn it on. Keep this text in step with the
+    /// store listing's "접근성 서비스를 쓰는 이유" and the Console declaration. */
+    private fun openAccessibilitySettings() {
+        if (Prefs.a11yConsent(this)) {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("접근성 서비스 사용 안내")
+            .setMessage(
+                "Snapfield는 PC 마우스로 이 기기를 조작하게 하려고 접근성 서비스를 사용해요.\n\n" +
+                "• PC에서 넘어온 커서를 화면 위에 그려요\n" +
+                "• PC의 클릭·드래그·휠을 탭·스와이프·스크롤 동작으로 대신 수행해요\n" +
+                "• PC 커서가 있는 동안 화면이 꺼지지 않게 해요 (설정에서 끌 수 있어요)\n" +
+                "• PC에서 PrtSc를 누를 때만 화면을 캡처해, 연결된 내 PC로 보내요\n\n" +
+                "화면 내용을 읽거나 저장하지 않으며, 어떤 데이터도 개발자나 제3자에게 보내지 않아요. " +
+                "통신은 같은 네트워크의 내 기기끼리만 암호화해서 주고받아요.\n\n" +
+                "동의하면 접근성 설정이 열려요. 목록에서 Snapfield를 켜 주세요."
+            )
+            .setPositiveButton("동의") { _, _ ->
+                Prefs.setA11yConsent(this)
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+            .setNegativeButton("동의 안 함", null)
+            .show().tintButtons()
+    }
+
     private fun copyPin() {
         val cm = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText("Snapfield", Prefs.pin(this)))
@@ -271,7 +325,7 @@ class MainActivity : Activity() {
                 Toast.makeText(this, "새 연결 코드가 발급되었습니다", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("취소", null)
-            .show()
+            .show().tintButtons()
     }
 
     // ── view builders (no XML, no dependencies) ───────────────────────────────
@@ -352,6 +406,12 @@ class MainActivity : Activity() {
             else if (mono) typeface = Typeface.MONOSPACE
             setLineSpacing(0f, 1.25f)
         }
+
+    /** Stock dialog buttons are the platform teal; use the app blue. */
+    private fun AlertDialog.tintButtons() {
+        getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(0xFF5B87EE.toInt())
+        getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(0xFF9A9EAD.toInt())
+    }
 
     private fun <T : View> T.withTopMargin(px: Int): T {
         // Keep a height set earlier (the 1dp divider): an empty View left at

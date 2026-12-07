@@ -75,12 +75,15 @@ class SnapfieldAccessibilityService : AccessibilityService() {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            width = 32; height = 36
+            val unit = com.snapfield.receiver.Prefs.cursorUnitPx(this@SnapfieldAccessibilityService)
+            width = CursorOverlay.widthPx(unit); height = CursorOverlay.heightPx(unit)
+            tipOffset = Math.round(CursorOverlay.TIP * unit)
+            x = lastX - tipOffset; y = lastY - tipOffset
             if (android.os.Build.VERSION.SDK_INT >= 28)
                 layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
-        val view = CursorOverlay(this)
+        val view = CursorOverlay(this, com.snapfield.receiver.Prefs.cursorUnitPx(this))
         try {
             wm.addView(view, params)
             cursor = view
@@ -89,6 +92,24 @@ class SnapfieldAccessibilityService : AccessibilityService() {
     }
 
     fun hideCursor() = main.post { removeCursor() }
+
+    /** The arrow's tip sits this far inside the overlay window; the window is
+    /// moved back by it so the tip lands exactly where taps are dispatched. */
+    @Volatile private var tipOffset = 0
+
+    /** Re-reads the cursor size setting; applies to a cursor already on screen. */
+    fun applyCursorSize() = main.post {
+        val view = cursor ?: return@post
+        val params = cursorParams ?: return@post
+        val unit = com.snapfield.receiver.Prefs.cursorUnitPx(this)
+        view.unitPx = unit
+        params.width = CursorOverlay.widthPx(unit)
+        params.height = CursorOverlay.heightPx(unit)
+        tipOffset = Math.round(CursorOverlay.TIP * unit)
+        params.x = lastX - tipOffset
+        params.y = lastY - tipOffset
+        try { windowManager?.updateViewLayout(view, params) } catch (_: Exception) {}
+    }
 
     // ── keep-awake (screen-off breaks gestures) ───────────────────────────────
     // An invisible 1px overlay carrying FLAG_KEEP_SCREEN_ON: no WakeLock, no
@@ -130,8 +151,8 @@ class SnapfieldAccessibilityService : AccessibilityService() {
         if (movePosted.compareAndSet(false, true)) main.post {
             movePosted.set(false)
             val params = cursorParams ?: return@post
-            params.x = pendingX
-            params.y = pendingY
+            params.x = pendingX - tipOffset
+            params.y = pendingY - tipOffset
             cursor?.let { try { windowManager?.updateViewLayout(it, params) } catch (_: Exception) {} }
         }
     }

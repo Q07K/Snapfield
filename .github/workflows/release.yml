@@ -202,10 +202,58 @@ jobs:
           cp android/app/build/outputs/bundle/release/*.aab "dist-aab/Snapfield-${GITHUB_REF_NAME}.aab"
           ls dist-aab
 
-      # Kept off the public release (users install the APK or use Play):
-      # download it from this run's artifacts and upload it in Play Console.
+      # Kept off the public release (users install the APK or use Play).
+      # publish-play below sends it to Play; it also stays here for a manual
+      # upload in Play Console.
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
         with:
           name: Snapfield-aab
           path: dist-aab/*.aab
+
+  # Sends the aab to Play's closed testing track (alpha) on tag builds.
+  # Only when android/ changed since the version Play already has; exe- or
+  # linux-only tags leave Play alone. The key lives in the "play" environment,
+  # which only v* tags can use. Without the secret the job just says so.
+  publish-play:
+    runs-on: ubuntu-latest
+    needs: build-android
+    if: github.ref_type == 'tag'
+    environment: play
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout (full history, to compare android/ with Play's version)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download AAB
+        uses: actions/download-artifact@v4
+        with:
+          name: Snapfield-aab
+          path: dist-aab
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Upload to Play (alpha)
+        shell: bash
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::warning::PLAY_SERVICE_ACCOUNT_JSON not set in the play environment - upload the aab in Play Console by hand"
+            exit 0
+          fi
+          pip install --quiet google-api-python-client google-auth
+          python .github/scripts/play_upload.py \
+            --aab "dist-aab/Snapfield-${GITHUB_REF_NAME}.aab" \
+            --package com.snapfield.receiver \
+            --track alpha \
+            --version-code ${{ github.run_number }} \
+            --tag "${GITHUB_REF_NAME}" \
+            --notes "docs/release-notes/${GITHUB_REF_NAME}.md"

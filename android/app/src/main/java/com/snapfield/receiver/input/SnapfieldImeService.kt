@@ -49,14 +49,45 @@ class SnapfieldImeService : InputMethodService() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        handBackIfOrphaned()
     }
 
     override fun onStartInput(attribute: android.view.inputmethod.EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
         hangul.flush() // a new field starts clean — drop any half-composed syllable
+        if (handBackIfOrphaned()) return
         // As the selected IME we're allowed to read the clipboard — good moment
         // to ship any copy that happened while reading was blocked.
         com.snapfield.receiver.ReceiverService.instance?.trySyncClipboard()
+    }
+
+    private val handBack = android.os.Handler(android.os.Looper.getMainLooper())
+    @Volatile private var handingBack = false
+
+    /**
+     * Safety net: Snapfield switched to this keyboard for a PC session that is
+     * no longer here (process killed, restore missed). This keyboard draws no
+     * keys, so hand back the user's own before they're stuck. Right after a
+     * restart the switch can be refused, so it is retried until it sticks.
+     */
+    private fun handBackIfOrphaned(): Boolean {
+        val previous = com.snapfield.receiver.Prefs.restoreIme(this) ?: return false
+        if (com.snapfield.receiver.ReceiverService.stateKind == "live") return false
+        if (handingBack) return true
+        handingBack = true
+        fun attempt(left: Int) {
+            if (!KeyboardSwitch.isSelected(this) ||
+                com.snapfield.receiver.ReceiverService.stateKind == "live") {
+                if (!KeyboardSwitch.isSelected(this)) com.snapfield.receiver.Prefs.setRestoreIme(this, null)
+                handingBack = false
+                return
+            }
+            try { switchInputMethod(previous) }
+            catch (e: Exception) { android.util.Log.w("Snapfield", "hand back failed: $e") }
+            if (left > 0) handBack.postDelayed({ attempt(left - 1) }, 700L) else handingBack = false
+        }
+        handBack.postDelayed({ attempt(5) }, 300L)
+        return true
     }
 
     override fun onDestroy() {

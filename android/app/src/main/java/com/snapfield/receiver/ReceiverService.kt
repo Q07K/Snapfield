@@ -17,6 +17,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.view.WindowManager
 import com.snapfield.receiver.input.SnapfieldAccessibilityService
+import com.snapfield.receiver.input.KeyboardSwitch
 import com.snapfield.receiver.net.Beacon
 import com.snapfield.receiver.net.MonitorState
 import com.snapfield.receiver.net.MsgType
@@ -96,6 +97,7 @@ class ReceiverService : Service() {
         controllerName = null
         SnapfieldAccessibilityService.instance?.hideCursor()
         SnapfieldAccessibilityService.instance?.setKeepAwake(false)
+        KeyboardSwitch.restore(this)
         setStatus("중지됨")
         super.onDestroy()
     }
@@ -122,6 +124,8 @@ class ReceiverService : Service() {
             onMessage = ::onMessage,
             onDisconnected = { reason ->
                 SnapfieldAccessibilityService.instance?.hideCursor()
+                // A drop skips ControlLeave: give the keyboard back here too.
+                main.post { KeyboardSwitch.restore(this) }
                 if (disposed) return@PeerLink
                 stateKind = "waiting"
                 controllerName = null
@@ -153,17 +157,22 @@ class ReceiverService : Service() {
             MsgType.ControlEnter -> {
                 stateKind = "live"
                 keyboardNoticeShown = false
+                autoSwitchFailed = false
                 val a11y = SnapfieldAccessibilityService.instance
                 if (a11y != null) { a11y.showCursor(); cancelNotice(NOTICE_A11Y) }
                 else showNotice(NOTICE_A11Y, "커서가 보이지 않나요?",
                     "접근성 권한이 꺼져 있어 PC 커서를 그리지 못합니다. 눌러서 켜 주세요.")
                 applyKeepAwake() // the screen must not sleep under the PC cursor
+                // Auto-switch: the PC's keys need the Snapfield keyboard; the
+                // user's own comes back when the cursor leaves.
+                main.post { if (KeyboardSwitch.autoActive(this)) KeyboardSwitch.switchToSnapfield(this, restoreOnLeave = true) }
                 setStatus("조작 기기가 이 화면을 넘겨받았습니다.")
             }
             MsgType.ControlLeave -> {
                 stateKind = "connected"
                 SnapfieldAccessibilityService.instance?.hideCursor()
                 applyKeepAwake()
+                main.post { KeyboardSwitch.restore(this) }
                 setStatus("조작 기기가 이 화면을 떠났습니다.")
             }
             MsgType.Clipboard -> msg.text?.let { applyClipboard(it) }
@@ -314,18 +323,35 @@ class ReceiverService : Service() {
         }
         val ime = com.snapfield.receiver.input.SnapfieldImeService.instance
         if (ime != null) { ime.onKey(vk, down); return }
-        // Typing needs the Snapfield keyboard selected; say so once per visit
-        // instead of dropping keys without a word.
-        if (down && !keyboardNoticeShown) {
-            keyboardNoticeShown = true
-            showNotice(NOTICE_KEYBOARD, "PC 키 입력을 받으려면",
-                "입력할 때 Snapfield 키보드로 바꿔 주세요. 눌러서 키보드를 고릅니다.",
-                Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_PICK_KEYBOARD, true))
+        if (!down) return
+        // Auto-switch is on but the keyboard got changed under us: take it
+        // back quietly (this key is lost, the next ones type). If the system
+        // refuses (some vendor builds), fall back to the notice.
+        if (KeyboardSwitch.autoActive(this) && !autoSwitchFailed) {
+            main.post {
+                if (!KeyboardSwitch.switchToSnapfield(this, restoreOnLeave = true)) {
+                    autoSwitchFailed = true
+                    showKeyboardNotice()
+                }
+            }
+            return
         }
+        showKeyboardNotice()
     }
 
     // ── notices: input that would otherwise vanish silently ───────────────────
     @Volatile private var keyboardNoticeShown = false
+    @Volatile private var autoSwitchFailed = false
+
+    /** Typing needs the Snapfield keyboard selected; say so once per visit
+    /// instead of dropping keys without a word. */
+    private fun showKeyboardNotice() {
+        if (keyboardNoticeShown) return
+        keyboardNoticeShown = true
+        showNotice(NOTICE_KEYBOARD, "PC 키 입력을 받으려면",
+            "입력할 때 Snapfield 키보드로 바꿔 주세요. 눌러서 키보드를 바꿉니다.",
+            Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_PICK_KEYBOARD, true))
+    }
 
     private fun showNotice(id: Int, title: String, text: String,
                            intent: Intent = Intent(this, MainActivity::class.java)) {

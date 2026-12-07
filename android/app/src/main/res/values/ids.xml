@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- View tag: a button already keeps its icon next to centred text. -->
+    <item name="tag_icon_center" type="id" />
+</resources>

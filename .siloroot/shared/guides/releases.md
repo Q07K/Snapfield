@@ -10,7 +10,7 @@ related: [shared/conventions/release.md, shared/decisions/android-keyboard-auto-
 
 버전별 주요 변경 사항 — 최신이 위. 다운로드는 [GitHub 릴리스](https://github.com/Q07K/Snapfield/releases)에서.
 
-> 표기: **exe** = Windows 앱, **apk** = 안드로이드 수신 앱, **linux** = 리눅스 수신 데몬.
+> 표기: **exe** = Windows 앱, **apk** = 안드로이드 수신 앱, **linux** = 리눅스 수신 데몬, **mac** = 맥 수신 데몬.
 > 버전이 붙는 자산만 바뀐 릴리스는 다른 자산을 함께 업데이트할 필요가 없다 (예: linux만 바뀐 v0.16.4~7은 PC exe를 올리지 않아도 됨).
 
 ## 따로 둔 문서

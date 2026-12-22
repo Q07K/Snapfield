@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Snapfield.Core\Snapfield.Core.csproj" />
+    <ProjectReference Include="..\..\src\Snapfield.MacReceiver\Snapfield.MacReceiver.csproj" />
   </ItemGroup>
 
 </Project>

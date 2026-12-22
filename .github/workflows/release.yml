@@ -116,6 +116,63 @@ jobs:
           body_path: release-body.out.md
 
 
+  # macOS receiver — built on a Mac, because an Apple Silicon binary has to
+  # carry at least an ad-hoc signature and only the SDK on macOS adds one.
+  # Attached to the same release after the exe job, like the APK.
+  build-macos:
+    runs-on: macos-latest
+    needs: build-release
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish macOS receiver (self-contained single-file, arm64 + x64)
+        shell: bash
+        run: |
+          for rid in osx-arm64 osx-x64; do
+            dotnet publish src/Snapfield.MacReceiver/Snapfield.MacReceiver.csproj \
+              --configuration Release \
+              --runtime "$rid" \
+              --self-contained true \
+              -p:PublishSingleFile=true \
+              --output "publish-$rid"
+          done
+
+      - name: Stage release asset
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME//\//-}"   # a branch name on a manual run may hold a slash
+          mkdir -p dist
+          cp publish-osx-arm64/snapfield-receiver "dist/Snapfield-Receiver-$version-macos-arm64"
+          cp publish-osx-x64/snapfield-receiver "dist/Snapfield-Receiver-$version-macos-x64"
+          # Ad-hoc signature (no Apple account): enough for Apple Silicon to
+          # run the file. Gatekeeper still asks on first launch.
+          for f in dist/*; do
+            codesign --force --sign - "$f"
+            codesign --verify --strict "$f"
+          done
+          # The runner is Apple Silicon: prove its binary starts.
+          "dist/Snapfield-Receiver-$version-macos-arm64" --help
+          ls -l dist
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Snapfield-macos
+          path: dist/*
+
+      - name: Attach macOS receiver to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+
   # Android receiver APK — attached to the same release after the exe job.
   # Signs with the repo keystore when the ANDROID_KEYSTORE_B64 secret exists;
   # otherwise falls back to a debug key (installable, but updates over a

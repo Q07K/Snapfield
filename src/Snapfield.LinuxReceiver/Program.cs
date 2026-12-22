@@ -1,7 +1,4 @@
-using System.Net.NetworkInformation;
-using System.Net.Sockets;
-using System.Security.Cryptography;
-using System.Text.Json;
+using Snapfield.Core.Net;
 using Snapfield.LinuxReceiver;
 
 // Snapfield Linux receiver — a headless console daemon for Wayland (and X11)
@@ -9,10 +6,8 @@ using Snapfield.LinuxReceiver;
 // WAYLAND_DISPLAY/DISPLAY for clipboard + screen detection; input injection is
 // kernel-level uinput and works regardless).
 
-const int DefaultPort = 45654;
-
 string? argPin = null, argName = null, argSize = null, argMm = null;
-var port = DefaultPort;
+var port = ReceiverHost.DefaultPort;
 var clipboardOn = true;
 
 for (var i = 0; i < args.Length; i++)
@@ -46,7 +41,7 @@ for (var i = 0; i < args.Length; i++)
 }
 
 var name = argName ?? Environment.MachineName;
-var pin = argPin ?? LoadOrCreatePin();
+var pin = argPin ?? ReceiverHost.LoadOrCreatePin(ConfigDir());
 
 var screens = ScreenInfo.Detect(argSize, argMm);
 var (ux, uy, uw, uh) = ScreenInfo.Union(screens);
@@ -85,7 +80,7 @@ session.Status += s => Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] {s}");
 Console.WriteLine($"""
     Snapfield 수신기 — {name}
       화면      : {string.Join(", ", screens.Select(s => $"{s.Name} {s.W}x{s.H}+{s.X}+{s.Y}"))}
-      이 기기 IP: {string.Join("  ", LocalIps())}
+      이 기기 IP: {string.Join("  ", ReceiverHost.LocalIps())}
       연결 코드 : {pin}   (PC의 '기기 추가'에서 입력)
       포트      : {port}
     """);
@@ -174,52 +169,7 @@ static void OfferClipboardInstall(string pkg)
     }
 }
 
-static string LoadOrCreatePin()
-{
-    var dir = Path.Combine(
-        Environment.GetEnvironmentVariable("XDG_CONFIG_HOME")
-            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config"),
-        "snapfield");
-    var file = Path.Combine(dir, "receiver.json");
-    try
-    {
-        if (File.Exists(file))
-        {
-            var saved = JsonSerializer.Deserialize<Config>(File.ReadAllText(file));
-            if (saved?.Pin is { Length: > 0 } p) return p;
-        }
-    }
-    catch { /* corrupt config — regenerate */ }
-
-    var pin = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
-    try
-    {
-        Directory.CreateDirectory(dir);
-        File.WriteAllText(file, JsonSerializer.Serialize(new Config { Pin = pin }));
-    }
-    catch { /* unwritable config dir — pin just won't persist */ }
-    return pin;
-}
-
-static IEnumerable<string> LocalIps()
-{
-    var ips = new List<string>();
-    try
-    {
-        foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
-        {
-            if (ni.OperationalStatus != OperationalStatus.Up ||
-                ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
-            foreach (var ua in ni.GetIPProperties().UnicastAddresses)
-                if (ua.Address.AddressFamily == AddressFamily.InterNetwork)
-                    ips.Add(ua.Address.ToString());
-        }
-    }
-    catch { }
-    return ips.Count > 0 ? ips : new List<string> { "?" };
-}
-
-internal sealed class Config
-{
-    public string? Pin { get; set; }
-}
+static string ConfigDir() => Path.Combine(
+    Environment.GetEnvironmentVariable("XDG_CONFIG_HOME")
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config"),
+    "snapfield");

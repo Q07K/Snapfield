@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Text;
+using Snapfield.Core.Net;
 
 namespace Snapfield.LinuxReceiver;
 
@@ -13,7 +14,7 @@ namespace Snapfield.LinuxReceiver;
 ///    across the whole desktop;
 ///  - a plain keyboard carrying every key the VK map can produce.
 /// </summary>
-public sealed class UinputInjector : IDisposable
+public sealed class UinputInjector : IInputInjector, IDisposable
 {
     // ── evdev / uinput constants (linux/input-event-codes.h, linux/uinput.h) ──
     private const int EV_SYN = 0x00, EV_KEY = 0x01, EV_REL = 0x02, EV_ABS = 0x03;

@@ -3,7 +3,7 @@ type: guide
 status: 사용 중
 created: 2026-07-06
 origin: docs/overview.md
-related: [shared/guides/install-guide.md, shared/guides/releases.md, shared/architecture.md, shared/conventions/glossary.md, shared/decisions/physical-mm-plane.md, shared/decisions/encrypted-transport-with-pairing-code.md, shared/ideas/large-file-chunk-transfer.md, shared/ideas/update-check.md, shared/ideas/global-pause.md, shared/ideas/desktop-code-signing.md]
+related: [shared/guides/install-guide.md, shared/guides/releases.md, shared/architecture.md, shared/conventions/glossary.md, shared/decisions/physical-mm-plane.md, shared/requirements/mac-receiver.md, shared/decisions/encrypted-transport-with-pairing-code.md, shared/ideas/large-file-chunk-transfer.md, shared/ideas/update-check.md, shared/ideas/global-pause.md, shared/ideas/desktop-code-signing.md]
 ---
 
 # Snapfield 프로그램 소개
@@ -43,6 +43,7 @@ Snapfield는 화면을 픽셀이 아니라 **실제 물리 크기(mm)** 로 다�
 | 다대다 허브 | 조작 PC 한 대가 여러 수신 기기를 동시에 연결·조작 |
 | 안드로이드 수신 | 폰·태블릿이 평면 위의 모니터가 된다 — 탭·드래그·스크롤·한글 입력 |
 | 리눅스 수신 | 우분투 데스크톱(Wayland/X11, x64·arm64)이 평면 위의 모니터가 된다 — 커널 레벨 uinput 주입, 클립보드 양방향 |
+| 맥 수신 | 맥(Apple Silicon·Intel)이 평면 위의 모니터가 된다 — Quartz 이벤트 주입, 한/영 키로 입력 소스 전환, 클립보드 양방향. v0.17.7 뒤에 더함 |
 | 배치 캔버스 | 실제 책상 배치 그대로 드래그. 놓는 즉시 저장·실시간 반영, 휠 줌, 프리셋 |
 | 종단 간 암호화 | ECDH 키 교환 + AES-256-GCM, 6자리 연결 코드 인증 |
 
@@ -108,7 +109,7 @@ Snapfield는 화면을 픽셀이 아니라 **실제 물리 크기(mm)** 로 다�
 | | |
 |---|---|
 | 현재 버전 | v0.16.11 (exe·APK·리눅스 데몬 자동 릴리스 — [릴리스 히스토리](releases.md)) |
-| 지원 플랫폼 | Windows PC(조작·수신) + Android 폰·태블릿(수신) + 리눅스 데스크톱(수신, x64·arm64) |
+| 지원 플랫폼 | Windows PC(조작·수신) + Android 폰·태블릿(수신) + 리눅스 데스크톱(수신, x64·arm64) + 맥(수신, arm64·x64) |
 | 테스트 | Core 단위 테스트 |
 | 네트워크 | 100% 로컬 — 외부 서버 없음 |
 

@@ -19,7 +19,9 @@ related: [shared/guides/releases.md, shared/architecture.md, shared/decisions/bi
 | exe | `Snapfield-vX.Y.Z.exe` |
 | apk | `Snapfield-vX.Y.Z.apk` (CI 키스토어 서명, 덮어쓰기 업데이트) |
 | linux | `Snapfield-Receiver-vX.Y.Z-linux-x64`, `Snapfield-Receiver-vX.Y.Z-linux-arm64` |
+| mac | `Snapfield-Receiver-vX.Y.Z-macos-arm64`(Apple Silicon), `Snapfield-Receiver-vX.Y.Z-macos-x64`(Intel). 임시 서명(ad-hoc)만 있음 |
 
+- mac 자산은 맥 러너의 `build-macos` 작업이 만들어 exe 작업 뒤에 붙임. Apple Silicon 실행 파일은 서명이 있어야 실행되는데 .NET 8 SDK는 맥에서만 서명함
 - Play용 aab(`Snapfield-vX.Y.Z.aab`)는 릴리스에 붙이지 않음. 태그 빌드의 실행 결과물 `Snapfield-aab`로 남김
 - aab와 apk는 같은 versionCode(실행 번호)로 빌드됨. 키스토어 비밀값이 없으면 aab 단계가 실패함
 - `publish-play` 작업이 aab를 Play 비공개 테스트(alpha) 트랙에 올림 (`.github/scripts/play_upload.py`)
@@ -47,7 +49,7 @@ related: [shared/guides/releases.md, shared/architecture.md, shared/decisions/bi
 ## 릴리스 히스토리 적는 법
 
 - `shared/guides/releases.md`에 최신이 위로 오게 적음
-- 버전 옆에 바뀐 자산을 괄호로 표기: `(exe)`, `(apk)`, `(linux)`
+- 버전 옆에 바뀐 자산을 괄호로 표기: `(exe)`, `(apk)`, `(linux)`, `(mac)`
 - 표기되지 않은 자산은 함께 올릴 필요가 없음
 - 원인과 고친 내용을 따로 남길 버그는 `shared/issues/`에 둠
 

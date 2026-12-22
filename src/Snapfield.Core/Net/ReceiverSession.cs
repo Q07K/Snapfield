@@ -1,12 +1,40 @@
-using Snapfield.Core.Net;
 using Snapfield.Core.Persistence;
 
-namespace Snapfield.LinuxReceiver;
+namespace Snapfield.Core.Net;
+
+/// <summary>Where a headless receiver puts the controller's input.</summary>
+public interface IInputInjector
+{
+    /// <summary>Warp to a position in the pixel space advertised in Hello.</summary>
+    void MoveTo(int x, int y);
+    /// <summary>0 = left, 1 = right, 2 = middle.</summary>
+    void Button(int button, bool down);
+    /// <summary>Windows wheel delta: ±120 per detent, positive is up / right.</summary>
+    void Wheel(int delta, bool horizontal);
+    /// <summary>A Windows virtual-key code.</summary>
+    void Key(int vk, bool down);
+    /// <summary>Let go of every held key and button.</summary>
+    void ReleaseAll();
+}
+
+/// <summary>The receiving machine's clipboard, both directions.</summary>
+public interface IReceiverClipboard
+{
+    /// <summary>The user copied text here; it should go to the controller.</summary>
+    event Action<string>? TextChanged;
+    /// <summary>The user copied an image here (PNG bytes).</summary>
+    event Action<byte[]>? ImageChanged;
+    event Action<string>? Status;
+
+    void Apply(string text);
+    void ApplyPng(byte[] png);
+}
 
 /// <summary>
-/// The receiver session: accepts one controller, answers Hello with this
-/// machine's screens (so it lands on the PC's physical plane like any monitor),
-/// and routes input messages into uinput. Mirrors the desktop/Android receiver
+/// The receiver session shared by the headless receivers (Linux, macOS):
+/// accepts one controller, answers Hello with this machine's screens (so it
+/// lands on the PC's physical plane like any monitor), and routes input
+/// messages into the platform injector. Mirrors the desktop/Android receiver
 /// lifecycle: re-listen on drop, keep listening on a wrong-pin attempt.
 /// </summary>
 public sealed class ReceiverSession : IDisposable
@@ -17,8 +45,9 @@ public sealed class ReceiverSession : IDisposable
     private readonly int _port;
     private readonly Func<string> _pin;
     private readonly MonitorState[] _monitors;
-    private readonly UinputInjector _injector;
-    private readonly LinuxClipboard _clipboard;
+    private readonly IInputInjector _injector;
+    private readonly IReceiverClipboard _clipboard;
+    private readonly bool _advertise;
     private readonly Beacon _beacon = new();
 
     private PeerLink? _link;
@@ -27,8 +56,10 @@ public sealed class ReceiverSession : IDisposable
 
     public event Action<string>? Status;
 
+    /// <param name="advertise">False keeps the discovery beacon off (tests).</param>
     public ReceiverSession(string machineId, int port, Func<string> pin,
-        MonitorState[] monitors, UinputInjector injector, LinuxClipboard clipboard)
+        MonitorState[] monitors, IInputInjector injector, IReceiverClipboard clipboard,
+        bool advertise = true)
     {
         _machineId = machineId;
         _port = port;
@@ -36,6 +67,7 @@ public sealed class ReceiverSession : IDisposable
         _monitors = monitors;
         _injector = injector;
         _clipboard = clipboard;
+        _advertise = advertise;
         _clipboard.TextChanged += text =>
         { _link?.Send(NetMessage.ClipboardText(text)); Status?.Invoke($"클립보드 전송 ({text.Length}자)"); };
         _clipboard.ImageChanged += png =>
@@ -45,7 +77,7 @@ public sealed class ReceiverSession : IDisposable
 
     public void Start()
     {
-        _beacon.Start(_machineId, _port);
+        if (_advertise) _beacon.Start(_machineId, _port);
         Listen();
         Status?.Invoke($"연결 대기 중 — 포트 {_port}");
     }

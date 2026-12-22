@@ -44,12 +44,14 @@ const release = {
   assets: [
     asset('Snapfield-Receiver-v0.17.2-linux-arm64', 73906500),
     asset('Snapfield-Receiver-v0.17.2-linux-x64', 66970914),
+    asset('Snapfield-Receiver-v0.17.2-macos-arm64', 71728416),
+    asset('Snapfield-Receiver-v0.17.2-macos-x64', 67043408),
     asset('Snapfield-v0.17.2.apk', 659857),
     asset('Snapfield-v0.17.2.exe', 162428728),
   ],
 };
 
-test('pickAssets finds all four assets', () => {
+test('pickAssets finds every asset', () => {
   const r = pickAssets(release);
   assert.equal(r.version, 'v0.17.2');
   assert.equal(r.releaseUrl, release.html_url);
@@ -58,12 +60,21 @@ test('pickAssets finds all four assets', () => {
   assert.equal(r.apk.url, base + 'Snapfield-v0.17.2.apk');
   assert.equal(r.linuxX64.url, base + 'Snapfield-Receiver-v0.17.2-linux-x64');
   assert.equal(r.linuxArm64.url, base + 'Snapfield-Receiver-v0.17.2-linux-arm64');
+  assert.equal(r.macArm64.url, base + 'Snapfield-Receiver-v0.17.2-macos-arm64');
+  assert.equal(r.macX64.url, base + 'Snapfield-Receiver-v0.17.2-macos-x64');
+});
+
+test('pickAssets leaves the mac assets undefined on a release from before them', () => {
+  const r = pickAssets({ ...release, assets: release.assets.filter((a) => !a.name.includes('-macos-')) });
+  assert.equal(r.macArm64, undefined);
+  assert.equal(r.macX64, undefined);
+  assert.ok(r.exe && r.apk && r.linuxX64 && r.linuxArm64);
 });
 
 test('pickAssets leaves a missing asset undefined', () => {
   const r = pickAssets({ ...release, assets: release.assets.filter((a) => !a.name.endsWith('.apk')) });
   assert.equal(r.apk, undefined);
-  assert.ok(r.exe && r.linuxX64 && r.linuxArm64);
+  assert.ok(r.exe && r.linuxX64 && r.linuxArm64 && r.macArm64 && r.macX64);
 });
 
 test('pickAssets ignores files with other names', () => {

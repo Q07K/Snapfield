@@ -31,7 +31,8 @@ Snapfield.sln
 │  │   ├─ Interop/           NativeMethods (DPI, EnumDisplayMonitors, EnumDisplayDevices)
 │  │   └─ Monitors/          MonitorEnumerator — 실물 열거 + EDID 물리 크기
 │  ├─ Snapfield.App/         WPF 앱 — 한 창 3탭(연결 · 모니터 배치 · 설정), 트레이 상주
-│  └─ Snapfield.LinuxReceiver/  리눅스 수신 데몬 (콘솔, uinput 주입, x64/arm64) — Wayland/X11
+│  ├─ Snapfield.LinuxReceiver/  리눅스 수신 데몬 (콘솔, uinput 주입, x64/arm64) — Wayland/X11
+│  └─ Snapfield.MacReceiver/    맥 수신 데몬 (콘솔, Quartz 이벤트 주입, arm64/x64)
 ├─ android/                  안드로이드 수신 앱 — 폰/태블릿을 평면 위 모니터처럼 (커서·한글 키보드·양방향 클립보드)
 └─ tests/
    └─ Snapfield.Core.Tests/  단위 테스트 56개 (좌표 변환 · 커서 라우터 · 경계 스캔 · 레이아웃 병합 · 와이어 프로토콜)
@@ -59,6 +60,7 @@ DPI 스케일링(125%/150%)은 **프로세스를 Per-Monitor-V2 aware로 만들�
 - [x] **네트워크**: 암호화 TCP(ECDH → AES-256-GCM), 연결 코드 인증, 자동 재연결, LAN 자동 발견, 멀티 수신 허브, 클립보드(텍스트·이미지·파일). 고빈도 입력 메시지(커서/버튼/휠/키)는 바이너리 fast-path, 나머지는 source-gen JSON
 - [x] **관리자 실행** (v0.15): 관리자 권한 창(작업 관리자, 관리자 cmd 등) 위에서도 후킹·주입이 동작하도록 앱이 관리자로 실행됨(실행 시 UAC 1회). 로그인 시 자동 실행은 작업 스케줄러 태스크로 등록되어 부팅 후 UAC 없이 시작
 - [x] **수신 기기 3종**: Windows(exe) · 안드로이드(apk, v0.13) · **리눅스(x64/arm64 데몬, v0.16)** — 우분투 데스크톱 Wayland/X11, 커널 레벨 uinput 주입, 클립보드 양방향
+- [x] **맥 수신 기기**: Apple Silicon/Intel 콘솔 데몬 — Quartz 이벤트 주입, 한/영 키로 입력 소스 전환, 클립보드 양방향. 리눅스 수신과 세션 코드를 공유 (`Core/Net/ReceiverSession`)
 
 ## 사용법
 
@@ -115,6 +117,21 @@ chmod +x Snapfield-Receiver-*-linux-arm64   # 최초 1회 (x64 기기는 *-linux
 3. 보정 화면에서 리눅스 모니터를 실제 책상 배치대로 드래그해서 놓고 **Save layout**
 
 이후 커서를 그 방향 화면 끝으로 밀면 리눅스로 넘어간다. 키 입력은 물리 키 위치 그대로 전달되므로 **한/영 키**도 리눅스 쪽 ibus 한글 입력기로 그대로 토글된다. 화면 감지는 xrandr(XWayland) 기준이며 이상하면 `--size 2560x1440`으로 지정 (`--help` 참고). 클립보드는 텍스트·이미지 양방향.
+
+### 맥 수신 기기 (Apple Silicon / Intel)
+
+[릴리스](https://github.com/Q07K/Snapfield/releases)의 `Snapfield-Receiver-*-macos-arm64`(Apple Silicon) 또는 `-macos-x64`(Intel)가 맥 수신 데몬이다. 리눅스 수신과 같은 콘솔 데몬이고, 입력은 Quartz 이벤트로 넣는다.
+
+```bash
+cd ~/Downloads
+xattr -d com.apple.quarantine Snapfield-Receiver-*-macos-*   # 최초 1회: 서명 없는 파일의 차단 풀기
+chmod +x Snapfield-Receiver-*-macos-*                        # 최초 1회
+./Snapfield-Receiver-*-macos-*
+```
+
+최초 실행 시 **손쉬운 사용** 권한을 묻는다 — 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 데몬을 실행한 터미널 앱을 켜면 이어서 시작한다. 연결 코드는 `~/Library/Application Support/Snapfield/receiver.json`에 유지된다. PC에서 연결하는 방법은 리눅스와 같다.
+
+조합 키는 물리 위치 그대로 전달된다 (`Ctrl`=Control, `Alt`=Option, `Win`=Command — 복사는 `Win+C`). **한/영 키**는 맥의 입력 소스를 한글↔영문으로 바꾼다. 화면은 포인트 크기로 잡히고, `--check`로 화면·권한 상태만 볼 수 있다 (`--help` 참고). 클립보드는 텍스트·이미지 양방향. 볼륨·미디어 키와 잠금 화면은 지원하지 않는다.
 
 ## 릴리스 히스토리
 

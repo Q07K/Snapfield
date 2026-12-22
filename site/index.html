@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snapfield — 책상 위 모든 화면을 마우스 하나로</title>
-  <meta name="description" content="여러 Windows PC, 안드로이드 폰·태블릿, 리눅스 데스크톱을 마우스·키보드 하나로. 화면 끝으로 밀면 옆 기기로 넘어가요. 설치 없는 단일 파일, 무료.">
+  <meta name="description" content="여러 Windows PC, 안드로이드 폰·태블릿, 맥, 리눅스 데스크톱을 마우스·키보드 하나로. 화면 끝으로 밀면 옆 기기로 넘어가요. 설치 없는 단일 파일, 무료.">
   <meta property="og:title" content="Snapfield — 책상 위 모든 화면을 마우스 하나로">
-  <meta property="og:description" content="PC 여러 대, 안드로이드, 리눅스까지. 커서를 화면 끝으로 밀면 옆 기기로 넘어가요.">
+  <meta property="og:description" content="PC 여러 대, 안드로이드, 맥, 리눅스까지. 커서를 화면 끝으로 밀면 옆 기기로 넘어가요.">
   <meta property="og:image" content="https://q07k.github.io/Snapfield/assets/video-poster.jpg">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/png" href="assets/icon.png">
@@ -31,7 +31,7 @@
 
   <section class="hero">
     <h1>책상 위 모든 화면을<br>마우스 하나로.</h1>
-    <p class="lead">PC 여러 대, 안드로이드 폰·태블릿, 리눅스까지. 커서를 화면 끝으로 밀면 옆 기기로 넘어가요. 키보드와 클립보드도 따라와요.</p>
+    <p class="lead">PC 여러 대, 안드로이드 폰·태블릿, 맥, 리눅스까지. 커서를 화면 끝으로 밀면 옆 기기로 넘어가요. 키보드와 클립보드도 따라와요.</p>
     <div class="cta">
       <a id="primary-download" class="btn" href="https://github.com/Q07K/Snapfield/releases/latest">⬇ <span id="primary-label">받기</span> <span id="primary-version" class="ver"></span></a>
       <a class="ghost" href="#download">다른 기기 ›</a>
@@ -95,7 +95,7 @@
 
   <section id="download" class="section">
     <h2>받기</h2>
-    <p class="lead small">자기 마우스·키보드로 조작하는 <b>조작 기기</b>는 Windows PC 1대예요. 조작을 받는 <b>수신 기기</b>는 Windows PC, 안드로이드, 리눅스 무엇이든 여러 대 둘 수 있어요.</p>
+    <p class="lead small">자기 마우스·키보드로 조작하는 <b>조작 기기</b>는 Windows PC 1대예요. 조작을 받는 <b>수신 기기</b>는 Windows PC, 안드로이드, 맥, 리눅스 무엇이든 여러 대 둘 수 있어요.</p>
     <div class="downloads">
       <a class="dl" data-asset="exe" href="https://github.com/Q07K/Snapfield/releases/latest">
         <span class="dl-os">Windows</span>
@@ -117,8 +117,18 @@
         <span class="dl-role">수신 기기 · 라즈베리파이 5, DGX Spark 등</span>
         <span class="dl-meta"><span data-field="name">Snapfield-Receiver-vX.Y.Z-linux-arm64</span> <span data-field="size"></span></span>
       </a>
+      <a class="dl" data-asset="macArm64" href="https://github.com/Q07K/Snapfield/releases/latest">
+        <span class="dl-os">맥 Apple Silicon</span>
+        <span class="dl-role">수신 기기 · M1 이후의 맥</span>
+        <span class="dl-meta"><span data-field="name">Snapfield-Receiver-vX.Y.Z-macos-arm64</span> <span data-field="size"></span></span>
+      </a>
+      <a class="dl" data-asset="macX64" href="https://github.com/Q07K/Snapfield/releases/latest">
+        <span class="dl-os">맥 Intel</span>
+        <span class="dl-role">수신 기기 · 인텔 맥</span>
+        <span class="dl-meta"><span data-field="name">Snapfield-Receiver-vX.Y.Z-macos-x64</span> <span data-field="size"></span></span>
+      </a>
     </div>
-    <p class="fine">리눅스는 터미널에서 <code>uname -m</code>을 입력해 <code>x86_64</code>면 x64, <code>aarch64</code>면 arm64를 받으세요. <a id="release-link" href="https://github.com/Q07K/Snapfield/releases/latest">릴리스 노트 보기</a></p>
+    <p class="fine">리눅스는 터미널에서 <code>uname -m</code>을 입력해 <code>x86_64</code>면 x64, <code>aarch64</code>면 arm64를 받으세요. 맥은 <b>Apple 메뉴 → 이 Mac에 관하여</b>에서 칩이 Apple이면 Apple Silicon, Intel이면 Intel을 받으세요. <a id="release-link" href="https://github.com/Q07K/Snapfield/releases/latest">릴리스 노트 보기</a></p>
   </section>
 
   <section id="setup" class="section">
@@ -126,6 +136,7 @@
     <div class="tabs" role="tablist" aria-label="기기 종류">
       <button role="tab" id="tab-windows" aria-controls="panel-windows" aria-selected="true" data-platform="windows">Windows</button>
       <button role="tab" id="tab-android" aria-controls="panel-android" aria-selected="false" data-platform="android" tabindex="-1">안드로이드</button>
+      <button role="tab" id="tab-mac" aria-controls="panel-mac" aria-selected="false" data-platform="mac" tabindex="-1">맥</button>
       <button role="tab" id="tab-linux" aria-controls="panel-linux" aria-selected="false" data-platform="linux" tabindex="-1">리눅스</button>
     </div>
 
@@ -148,6 +159,21 @@
         <li>PC 키보드로 입력하려면 <b>Snapfield 키보드</b>를 켜고, 입력할 때 Snapfield 키보드로 바꿔요.</li>
       </ol>
       <p class="fine">앱 안의 설정 체크리스트가 이 순서를 그대로 안내해요. 업데이트는 새 apk를 덮어 설치하면 돼요. 업데이트 뒤에는 접근성에서 Snapfield를 한 번 껐다 켜 주세요.</p>
+    </div>
+
+    <div role="tabpanel" id="panel-mac" aria-labelledby="tab-mac" class="panel">
+      <ol class="steps">
+        <li>칩에 맞는 파일(Apple Silicon / Intel)을 받아요.</li>
+        <li><b>터미널</b>을 열고, 받은 파일의 차단을 풀고 실행해요.
+          <pre><code>cd ~/Downloads
+xattr -d com.apple.quarantine Snapfield-Receiver-*-macos-*
+chmod +x Snapfield-Receiver-*-macos-*
+./Snapfield-Receiver-*-macos-*</code></pre>
+        </li>
+        <li>처음 실행하면 <b>손쉬운 사용</b> 권한을 물어요. 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 <b>터미널 앱을 켜요</b>. 켜면 데몬이 이어서 시작해요.</li>
+        <li><b>로컬 네트워크</b>나 <b>들어오는 연결</b>을 허용할지 물으면 <b>허용</b>을 눌러요.</li>
+      </ol>
+      <p class="fine">코드 서명이 없는 파일이라 차단을 푸는 명령이 한 번 필요해요. 데몬이 터미널 안에서 돌아요. 창을 닫지 말고, 멈출 땐 <kbd>Ctrl</kbd>+<kbd>C</kbd>. Windows 키보드의 <kbd>Ctrl</kbd>은 Control, <kbd>Alt</kbd>는 Option, <kbd>Win</kbd>은 Command가 돼요. 복사는 <kbd>Win</kbd>+<kbd>C</kbd>.</p>
     </div>
 
     <div role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" class="panel">
@@ -205,6 +231,14 @@ chmod +x Snapfield-Receiver-*-linux-*
       <details>
         <summary>안드로이드: 커서가 안 보이거나 입력이 안 돼요</summary>
         <p>접근성 권한이 켜져 있는지, 폰 화면이 켜져 있는지 확인하세요. 글자 입력은 입력창에서 키보드를 Snapfield 키보드로 바꿔야 해요.</p>
+      </details>
+      <details>
+        <summary>맥: 커서가 안 넘어오거나 키가 안 눌려요</summary>
+        <p>시스템 설정 → 개인정보 보호 및 보안 → <b>손쉬운 사용</b>에서 데몬을 실행한 터미널 앱이 켜져 있는지 확인하세요. 켠 뒤에도 안 되면 데몬을 껐다 다시 실행하세요. 터미널에서 <code>./Snapfield-Receiver-*-macos-* --check</code>로 권한 상태를 볼 수 있어요.</p>
+      </details>
+      <details>
+        <summary>맥: "확인되지 않은 개발자" 또는 <code>killed</code>로 실행이 안 돼요</summary>
+        <p>차단을 푸는 명령을 건너뛴 경우예요. <code>xattr -d com.apple.quarantine 파일이름</code>을 실행한 뒤 다시 실행하세요. <code>bad CPU type</code>이 나오면 칩이 다른 파일이에요.</p>
       </details>
       <details>
         <summary>리눅스: <code>Exec format error</code>가 나요</summary>

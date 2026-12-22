@@ -2,7 +2,7 @@
 type: roadmap
 status: 사용 중
 created: 2026-11-30
-related: [shared/requirements/play-store-release.md, shared/ideas/play-store-release.md, shared/requirements/install-page.md, shared/ideas/install-page.md, shared/requirements/in-app-update.md, shared/ideas/receiver-update-check.md, shared/ideas/breaking-update-notice.md, shared/ideas/large-file-chunk-transfer.md, shared/ideas/update-check.md, shared/ideas/global-pause.md, shared/ideas/desktop-code-signing.md]
+related: [shared/requirements/play-store-release.md, shared/ideas/play-store-release.md, shared/requirements/install-page.md, shared/requirements/mac-receiver.md, shared/ideas/mac-controller.md, shared/ideas/install-page.md, shared/requirements/in-app-update.md, shared/ideas/receiver-update-check.md, shared/ideas/breaking-update-notice.md, shared/ideas/large-file-chunk-transfer.md, shared/ideas/update-check.md, shared/ideas/global-pause.md, shared/ideas/desktop-code-signing.md]
 ---
 
 # 로드맵
@@ -16,6 +16,7 @@ related: [shared/requirements/play-store-release.md, shared/ideas/play-store-rel
 | 기능 | 요구사항 | 상태 |
 | --- | --- | --- |
 | 안드로이드 수신 앱 Play 스토어 출시 | `shared/requirements/play-store-release.md` | 진행 중 |
+| 맥 수신 기기 | `shared/requirements/mac-receiver.md` | 진행 중. 구현함, 실제 주입 확인과 릴리스가 남음 |
 
 ## 다음
 
@@ -35,3 +36,4 @@ related: [shared/requirements/play-store-release.md, shared/ideas/play-store-rel
 | 함께 올려야 하는 업데이트 알림 | `shared/ideas/breaking-update-notice.md` |
 | 전역 일시정지 | `shared/ideas/global-pause.md` |
 | 데스크톱 exe 코드 서명 | `shared/ideas/desktop-code-signing.md` |
+| 맥 조작 기기 | `shared/ideas/mac-controller.md` |

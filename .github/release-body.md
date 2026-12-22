@@ -15,3 +15,9 @@ v0.17.1 이상을 쓰고 있다면 앱 창 오른쪽 위의 **업데이트** 버
 `uname -m`이 `aarch64`이면 arm64 버전을 받으세요. `chmod +x` 후 실행하면
 최초 1회 권한 설정을 스스로 제안합니다 (sudo 암호 1회, 재로그인 불필요).
 README "리눅스 수신 기기" 절 참고.
+
+**맥 수신기**: `Snapfield-Receiver-*-macos-arm64`(Apple Silicon) 또는
+`Snapfield-Receiver-*-macos-x64`(Intel) — 맥을 수신 기기로 만드는 콘솔 데몬.
+터미널에서 `xattr -d com.apple.quarantine <파일>` 과 `chmod +x <파일>` 후 실행하고,
+처음에 묻는 **손쉬운 사용** 권한을 터미널 앱에 허용하세요 (서명이 없는 파일이라 필요한 절차입니다).
+README "맥 수신 기기" 절 참고.

@@ -12,7 +12,7 @@ related: [shared/architecture.md, shared/guides/overview.md, shared/guides/insta
 | 용어 | 뜻 |
 | --- | --- |
 | 조작 기기 | 자기 마우스·키보드로 다른 기기를 조작하는 Windows PC. 한 구성에 1대 |
-| 수신 기기 | 조작을 받는 기기. Windows PC, 안드로이드 폰·태블릿, 리눅스 데스크톱 |
+| 수신 기기 | 조작을 받는 기기. Windows PC, 안드로이드 폰·태블릿, 리눅스 데스크톱, 맥 |
 | 전역 물리 평면 | 모든 화면을 실제 크기(mm) 그대로 놓은 하나의 좌표 평면 |
 | 경계 | 평면 위에서 두 화면이 맞닿거나 가까운 변. 커서가 넘어가는 자리 |
 | 틈 | 떨어져 있는 화면 사이의 간격. 일정 거리까지는 자동으로 건너뜀 |
@@ -26,4 +26,5 @@ related: [shared/architecture.md, shared/guides/overview.md, shared/guides/insta
 | 비상 복귀 | `Ctrl` 3번 연타. 원격 조작 중 즉시 조작 기기로 돌아옴 |
 | 대기 위치 | 원격 조작 중 조작 기기의 커서를 붙잡아 두는 자리(파킹) |
 | fast-path | 커서·버튼·휠·키 메시지를 JSON 대신 고정 바이너리로 보내는 경로 |
-| 자산 | 릴리스에 붙는 파일. exe(Windows 앱), apk(안드로이드 수신 앱), linux(리눅스 수신 데몬) |
+| 자산 | 릴리스에 붙는 파일. exe(Windows 앱), apk(안드로이드 수신 앱), linux(리눅스 수신 데몬), mac(맥 수신 데몬) |
+| 수신 데몬 | 터미널에서 실행하는 수신 프로그램. 리눅스와 맥. 화면 없이 터미널에 연결 코드와 상태를 보임 |

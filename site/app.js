@@ -7,9 +7,11 @@ const PRIMARY = {
   windows: { asset: 'exe', label: 'Windows용 받기' },
   android: { asset: 'apk', label: '안드로이드용 받기' },
   linux: { asset: null, label: '리눅스용 받기' },
+  // The browser cannot tell Apple Silicon from Intel, so the Mac picks a card too.
+  mac: { asset: null, label: '맥용 받기' },
 };
 
-const ASSET_KEYS = ['exe', 'apk', 'linuxX64', 'linuxArm64'];
+const ASSET_KEYS = ['exe', 'apk', 'linuxX64', 'linuxArm64', 'macArm64', 'macX64'];
 
 const platform = detectPlatform(navigator.userAgent, navigator.userAgentData?.platform, navigator.maxTouchPoints);
 
@@ -21,7 +23,7 @@ async function loadRelease() {
   const res = await fetch(API_URL, { headers: { Accept: 'application/vnd.github+json' } });
   if (!res.ok) throw new Error(`GitHub API ${res.status}`);
   const picked = pickAssets(await res.json());
-  // The apk is attached by a later CI job: don't cache a release that is still filling in.
+  // The apk and the mac files are attached by later CI jobs: don't cache a release that is still filling in.
   if (ASSET_KEYS.every((k) => picked[k])) {
     try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(picked)); } catch { /* ignore */ }
   }
@@ -43,7 +45,7 @@ function setupPrimary(release) {
   if (!choice) {
     label.textContent = '받기';
     btn.href = '#download';
-    note.textContent = '조작 기기는 Windows PC가 필요해요. 이 기기에서는 받을 파일이 없어요. Windows PC나 안드로이드 폰에서 이 페이지를 열어 주세요.';
+    note.textContent = '조작 기기는 Windows PC가 필요해요. 이 기기에서는 받을 파일이 없어요. Windows PC, 맥, 안드로이드 폰에서 이 페이지를 열어 주세요.';
     note.hidden = false;
     return;
   }

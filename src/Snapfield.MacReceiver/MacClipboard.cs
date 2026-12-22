@@ -28,6 +28,11 @@ public sealed class MacClipboard : IReceiverClipboard, IDisposable
     public event Action<byte[]>? ImageChanged;
     public event Action<string>? Status;
 
+    /// <summary>Is there anyone to send to? A copy made with no controller on
+    /// the link must not count as sent, or the same copy right after a reconnect
+    /// would be dropped as an echo. Unset means always.</summary>
+    public Func<bool>? CanSend { get; set; }
+
     private readonly ClipboardEcho _echo = new();
     private readonly object _gate = new();
     private nint _seenChange = -1;
@@ -94,7 +99,7 @@ public sealed class MacClipboard : IReceiverClipboard, IDisposable
                 var change = ObjC.SendNInt(pb, ObjC.Sel("changeCount"));
                 if (change == _seenChange) return;
                 _seenChange = change;
-                if (!notify) return;
+                if (!notify || CanSend?.Invoke() == false) return;
 
                 text = ObjC.ToString(ObjC.Send(pb, ObjC.Sel("stringForType:"), ObjC.NSString(TypeText)));
                 if (string.IsNullOrEmpty(text)) png = ReadPng(pb);

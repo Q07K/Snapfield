@@ -41,8 +41,9 @@ for (var i = 0; i < args.Length; i++)
                 옵션:
                   --port N          수신 포트 (기본 45654)
                   --pin XXXXXX      연결 코드 지정 (기본: 생성 후 ~/Library/Application Support/Snapfield 에 저장)
-                  --name NAME       기기 이름 (기본: 호스트명)
+                  --name NAME       기기 이름 (기본: 첫 실행 때의 맥 이름을 저장해 계속 씀)
                   --mm WxH          주 화면의 물리 크기(mm) 수동 지정
+                                    (첫 연결 전에만 적용됨. 이후에는 PC의 배치 화면에서 보정)
                   --no-clipboard    클립보드 동기화 끄기
                   --check           화면·권한·입력 소스만 확인하고 끝냄
                   --verbose         받은 키를 하나씩 출력 (문제 확인용 — 암호를 칠 때는 쓰지 말 것)
@@ -54,10 +55,11 @@ for (var i = 0; i < args.Length; i++)
     }
 }
 
-var name = argName ?? HostName();
-var pin = argPin ?? ReceiverHost.LoadOrCreatePin(Path.Combine(
+var configDir = Path.Combine(
     Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-    "Library", "Application Support", "Snapfield"));
+    "Library", "Application Support", "Snapfield");
+var name = argName ?? ReceiverHost.LoadOrCreateName(configDir, () => SC.LocalHostName() ?? HostName());
+var pin = argPin ?? ReceiverHost.LoadOrCreatePin(configDir);
 
 List<MacScreen> screens;
 try { screens = MacScreens.Detect(argMm); }
@@ -136,7 +138,8 @@ return 0;
     var injector = new MacInjector(MacScreens.Union(screens));
     var clipboard = new MacClipboard();
     var session = new ReceiverSession(
-        name, port, () => pin, MacScreens.AsMonitors(screens, name), injector, clipboard);
+        name, port, () => pin, MacScreens.AsMonitors(screens, name), injector, clipboardOn ? clipboard : null);
+    clipboard.CanSend = () => session.IsConnected;
     session.Status += status;
     if (verbose) injector.Log = s => Console.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] {s}");
 

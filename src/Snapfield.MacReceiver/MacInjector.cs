@@ -20,6 +20,7 @@ public sealed class MacInjector : IInputInjector, IDisposable
     private readonly HashSet<int> _pressed = new();   // keycodes held down
     private readonly ClickTracker _clicks = new();
     private readonly WheelSteps _wheel = new();
+    private readonly PressOnce _hangul = new();
     private double _x, _y;
     private ulong _modifiers;
 
@@ -113,9 +114,11 @@ public sealed class MacInjector : IInputInjector, IDisposable
     {
         if (vk == MacVkMap.VkHangul)
         {
-            // Switch on the press only; the hook repeats the down while held.
-            Log?.Invoke($"키 vk=0x{vk:X2} {(down ? "누름" : "뗌")} → 한/영");
-            if (down) MainThread.Post(() =>
+            // Switch on the first down only; the hook repeats it while held.
+            bool press;
+            lock (_gate) press = _hangul.Update(down);
+            Log?.Invoke($"키 vk=0x{vk:X2} {(down ? "누름" : "뗌")}{(down && !press ? "(반복)" : "")} → 한/영");
+            if (press) MainThread.Post(() =>
             {
                 var before = Log is null ? null : InputSource.Current();
                 var switched = InputSource.Toggle();
@@ -196,6 +199,7 @@ public sealed class MacInjector : IInputInjector, IDisposable
                 PostButton(b, down: false, _clicks.Current);
             }
             _wheel.Reset();
+            _hangul.Reset();
         }
     }
 

@@ -46,19 +46,24 @@ public sealed class ReceiverSession : IDisposable
     private readonly Func<string> _pin;
     private readonly MonitorState[] _monitors;
     private readonly IInputInjector _injector;
-    private readonly IReceiverClipboard _clipboard;
+    private readonly IReceiverClipboard? _clipboard;
     private readonly bool _advertise;
     private readonly Beacon _beacon = new();
 
     private PeerLink? _link;
     private int _gen;
+    private volatile bool _connected;
     private volatile bool _disposed;
 
     public event Action<string>? Status;
 
+    /// <summary>A controller is on the link right now.</summary>
+    public bool IsConnected => _connected;
+
+    /// <param name="clipboard">Null turns clipboard sync off, both directions.</param>
     /// <param name="advertise">False keeps the discovery beacon off (tests).</param>
     public ReceiverSession(string machineId, int port, Func<string> pin,
-        MonitorState[] monitors, IInputInjector injector, IReceiverClipboard clipboard,
+        MonitorState[] monitors, IInputInjector injector, IReceiverClipboard? clipboard,
         bool advertise = true)
     {
         _machineId = machineId;
@@ -68,6 +73,7 @@ public sealed class ReceiverSession : IDisposable
         _injector = injector;
         _clipboard = clipboard;
         _advertise = advertise;
+        if (_clipboard is null) return; // sync off — nothing to subscribe to
         _clipboard.TextChanged += text =>
         { _link?.Send(NetMessage.ClipboardText(text)); Status?.Invoke($"클립보드 전송 ({text.Length}자)"); };
         _clipboard.ImageChanged += png =>
@@ -86,10 +92,16 @@ public sealed class ReceiverSession : IDisposable
     {
         if (_disposed) return;
         var gen = Interlocked.Increment(ref _gen);
+        _connected = false;
         try { _link?.Dispose(); } catch { }
         var link = new PeerLink();
         _link = link;
-        link.Connected += () => { if (Current(gen)) Status?.Invoke("암호화 연결됨 — 컨트롤러의 hello 대기 중 …"); };
+        link.Connected += () =>
+        {
+            if (!Current(gen)) return;
+            _connected = true;
+            Status?.Invoke("암호화 연결됨 — 컨트롤러의 hello 대기 중 …");
+        };
         link.MessageReceived += m => { if (Current(gen)) OnMessage(link, m); };
         link.Disconnected += reason => { if (Current(gen)) OnDown(reason); };
         link.Listen(_port, _pin());
@@ -99,6 +111,7 @@ public sealed class ReceiverSession : IDisposable
 
     private void OnDown(string reason)
     {
+        _connected = false;
         _injector.ReleaseAll(); // never leave a key/button stuck down on a dead link
         Status?.Invoke(reason.StartsWith("AUTH:", StringComparison.Ordinal)
             ? "연결 코드가 일치하지 않습니다. 계속 대기합니다."
@@ -113,6 +126,7 @@ public sealed class ReceiverSession : IDisposable
 
     private void OnMessage(PeerLink link, NetMessage msg)
     {
+        if (_clipboard is null && msg.Type is MsgType.Clipboard or MsgType.ClipboardImage) return;
         switch (msg.Type)
         {
             case MsgType.Hello:
@@ -129,14 +143,14 @@ public sealed class ReceiverSession : IDisposable
                 Status?.Invoke("조작 기기가 이 화면을 떠났습니다.");
                 break;
             case MsgType.Clipboard:
-                if (msg.Text is { Length: > 0 } text) { _clipboard.Apply(text); Status?.Invoke($"클립보드 수신 ({text.Length}자)"); }
+                if (msg.Text is { Length: > 0 } text) { _clipboard!.Apply(text); Status?.Invoke($"클립보드 수신 ({text.Length}자)"); }
                 break;
             case MsgType.ClipboardImage:
                 if (msg.Text is { Length: > 0 } b64)
                     try
                     {
                         var png = Convert.FromBase64String(b64);
-                        _clipboard.ApplyPng(png);
+                        _clipboard!.ApplyPng(png);
                         Status?.Invoke($"클립보드 이미지 수신 ({png.Length / 1024}KB)");
                     }
                     catch { /* malformed image — skip */ }
@@ -148,6 +162,7 @@ public sealed class ReceiverSession : IDisposable
     public void Dispose()
     {
         _disposed = true;
+        _connected = false;
         Interlocked.Increment(ref _gen);
         _beacon.Dispose();
         try { _link?.Dispose(); } catch { }

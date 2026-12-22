@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { detectPlatform, pickAssets, formatSize, FALLBACK_URL } from '../../site/lib.js';
+import { detectPlatform, pickAssets, macMissing, formatSize, FALLBACK_URL } from '../../site/lib.js';
 
 const UA = {
   winChrome: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -69,6 +69,16 @@ test('pickAssets leaves the mac assets undefined on a release from before them',
   assert.equal(r.macArm64, undefined);
   assert.equal(r.macX64, undefined);
   assert.ok(r.exe && r.apk && r.linuxX64 && r.linuxArm64);
+});
+
+test('macMissing is true only for a known release without mac files', () => {
+  const withMac = (part) => pickAssets({ ...release, assets: release.assets.filter((a) => !a.name.includes('-macos-') || a.name.includes(part)) });
+  assert.equal(macMissing(withMac('none')), true);
+  assert.equal(macMissing(withMac('-macos-')), false);
+  assert.equal(macMissing(withMac('-macos-arm64')), false);
+  // Not loaded yet, or the API failed: nothing is known, so the page keeps the mac parts.
+  assert.equal(macMissing(null), false);
+  assert.equal(macMissing(undefined), false);
 });
 
 test('pickAssets leaves a missing asset undefined', () => {

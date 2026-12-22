@@ -53,6 +53,15 @@ export function pickAssets(release) {
   return result;
 }
 
+/**
+ * True when the release is known and carries no mac file: site/ goes live on merge,
+ * the mac files only with the next version tag.
+ * @param {ReturnType<typeof pickAssets>|null|undefined} picked
+ */
+export function macMissing(picked) {
+  return Boolean(picked) && !picked.macArm64 && !picked.macX64;
+}
+
 /** @param {number} bytes */
 export function formatSize(bytes) {
   const mb = bytes / (1024 * 1024);

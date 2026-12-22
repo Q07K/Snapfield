@@ -1,4 +1,4 @@
-import { detectPlatform, pickAssets, formatSize, FALLBACK_URL } from './lib.js';
+import { detectPlatform, pickAssets, macMissing, formatSize, FALLBACK_URL } from './lib.js';
 
 const API_URL = 'https://api.github.com/repos/Q07K/Snapfield/releases/latest';
 const CACHE_KEY = 'sf-release';
@@ -35,7 +35,8 @@ function setupPrimary(release) {
   const label = document.getElementById('primary-label');
   const ver = document.getElementById('primary-version');
   const note = document.getElementById('platform-note');
-  const choice = PRIMARY[platform];
+  const noMac = macMissing(release);
+  const choice = platform === 'mac' && noMac ? undefined : PRIMARY[platform];
 
   if (platform === 'ambiguous') {
     label.textContent = '받기';
@@ -45,7 +46,10 @@ function setupPrimary(release) {
   if (!choice) {
     label.textContent = '받기';
     btn.href = '#download';
-    note.textContent = '조작 기기는 Windows PC가 필요해요. 이 기기에서는 받을 파일이 없어요. Windows PC, 맥, 안드로이드 폰에서 이 페이지를 열어 주세요.';
+    ver.textContent = '';
+    note.textContent = platform === 'mac'
+      ? '맥용 수신기는 아직 준비 중이에요. Windows PC나 안드로이드 폰에서 이 페이지를 열어 주세요.'
+      : `조작 기기는 Windows PC가 필요해요. 이 기기에서는 받을 파일이 없어요. Windows PC, ${noMac ? '' : '맥, '}안드로이드 폰에서 이 페이지를 열어 주세요.`;
     note.hidden = false;
     return;
   }
@@ -77,6 +81,15 @@ function fillDownloads(release) {
   if (release?.version) document.getElementById('footer-version').textContent = release.version;
 }
 
+function hideMissingMac(release) {
+  if (!macMissing(release)) return;
+  for (const el of document.querySelectorAll('[data-needs="mac"]')) el.hidden = true;
+  // On a Mac its tab was the open one.
+  if (document.querySelector('[role="tab"][aria-selected="true"]').hidden) {
+    document.querySelector('[role="tab"]:not([hidden])').click();
+  }
+}
+
 function setupTabs() {
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   const select = (tab, focus) => {
@@ -88,13 +101,14 @@ function setupTabs() {
     }
     if (focus) tab.focus();
   };
-  tabs.forEach((tab, i) => {
+  tabs.forEach((tab) => {
     tab.addEventListener('click', () => select(tab, false));
     tab.addEventListener('keydown', (e) => {
       const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
       if (!step) return;
       e.preventDefault();
-      select(tabs[(i + step + tabs.length) % tabs.length], true);
+      const shown = tabs.filter((t) => !t.hidden);
+      select(shown[(shown.indexOf(tab) + step + shown.length) % shown.length], true);
     });
   });
   // Panels are all visible in the HTML so the steps still read without JS.
@@ -121,5 +135,5 @@ setupVideo();
 setupPrimary(null);
 
 loadRelease()
-  .then((release) => { setupPrimary(release); fillDownloads(release); })
+  .then((release) => { setupPrimary(release); fillDownloads(release); hideMissingMac(release); })
   .catch(() => { setupPrimary(undefined); fillDownloads(null); });

@@ -145,6 +145,9 @@ figcaption { margin-top: 10px; color: var(--fg-dim); font-size: 0.92rem; }
 .dl-role { color: var(--fg-dim); font-size: 0.92rem; }
 .dl-meta { color: var(--fg-faint); font-size: 0.82rem; font-family: 'Cascadia Mono', Consolas, monospace; overflow-wrap: anywhere; }
 
+/* Parts app.js hides while the latest release has no mac file; .dl sets its own display. */
+[data-needs][hidden] { display: none; }
+
 /* Tabs */
 .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-top: 8px; }
 .tabs button {

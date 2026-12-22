@@ -29,19 +29,32 @@ public sealed class WheelSteps
 
 /// <summary>
 /// A key that switches something once per press. The PC's keyboard hook repeats
-/// the down while the key is held; only the first one counts.
+/// the down while the key is held; only the first one counts. The up cannot be
+/// relied on to tell presses apart: Windows emits a dedicated 한/영 key's scan
+/// code once per press, with no separate up. So a down is a repeat only while
+/// downs keep coming at the pace of a held key.
 /// </summary>
 public sealed class PressOnce
 {
+    /// <summary>Windows waits about 1 s at most before the first repeat, and
+    /// less between the rest; the margin is for the network.</summary>
+    public const int RepeatGapMs = 1200;
+
     private bool _held;
+    private long _atMs;
 
     /// <summary>True when this is the first down of a press.</summary>
-    public bool Update(bool down)
+    public bool Update(bool down, long nowMs)
     {
-        var first = down && !_held;
+        var first = down && !(_held && nowMs - _atMs <= RepeatGapMs);
         _held = down;
+        _atMs = nowMs;
         return first;
     }
+
+    /// <summary>Another key went down: only the last key pressed repeats, so
+    /// the next down of this one is a new press.</summary>
+    public void OtherKeyDown() => _held = false;
 
     public void Reset() => _held = false;
 }

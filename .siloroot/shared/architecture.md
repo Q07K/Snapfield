@@ -23,7 +23,7 @@ related: [shared/conventions/glossary.md, shared/conventions/release.md, shared/
 | `src/Snapfield.MacReceiver` | 맥 수신 데몬(콘솔). Quartz 이벤트 주입, 클립보드(NSPasteboard), 화면 감지, 한/영 입력 소스 전환 |
 | `android/` | Kotlin 수신 앱. 수신 서비스, 프로토콜 구현(`net`), 접근성 커서와 IME·한글 조합(`input`) |
 | `tests/Snapfield.Core.Tests` | Core 단위 테스트. 맥 수신의 순수 로직과, 맥에서만 도는 네이티브 호출 테스트도 여기 있음 |
-| `.github/workflows/` | `release.yml`(태그 릴리스), `android.yml`(수동 APK 빌드), `pages.yml`(설치 페이지 배포) |
+| `.github/workflows/` | `pr.yml`(PR 빌드·테스트), `release.yml`(태그 릴리스), `android.yml`(수동 APK 빌드), `pages.yml`(설치 페이지 배포) |
 | `marketing/video/` | 홍보 영상(Remotion). 앱과 별개 |
 
 ## 흐름

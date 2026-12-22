@@ -28,6 +28,25 @@ public sealed class WheelSteps
 }
 
 /// <summary>
+/// A key that switches something once per press. The PC's keyboard hook repeats
+/// the down while the key is held; only the first one counts.
+/// </summary>
+public sealed class PressOnce
+{
+    private bool _held;
+
+    /// <summary>True when this is the first down of a press.</summary>
+    public bool Update(bool down)
+    {
+        var first = down && !_held;
+        _held = down;
+        return first;
+    }
+
+    public void Reset() => _held = false;
+}
+
+/// <summary>
 /// macOS wants every mouse-down to say which click of a run it is; that number
 /// is what makes a double-click select a word. Counts presses of one button
 /// that land close together in time and place.

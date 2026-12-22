@@ -22,7 +22,7 @@ related: [shared/requirements/mac-receiver.md, shared/decisions/mac-quartz-event
 - `ReceiverSession`을 `src/Snapfield.Core/Net/`으로 옮김. 주입과 클립보드는 인터페이스로 받음
   - `IInputInjector`: `MoveTo`, `Button`, `Wheel`, `Key`, `ReleaseAll`
   - `IReceiverClipboard`: `TextChanged`, `ImageChanged`, `Status`, `Apply`, `ApplyPng`
-- 연결 코드 저장과 로컬 IP 찾기는 `ReceiverHost`로 옮김. `receiver.json`의 꼴은 그대로라 리눅스에 저장된 코드가 유지됨
+- 연결 코드 저장과 로컬 IP 찾기는 `ReceiverHost`로 옮김. 리눅스의 `receiver.json`은 꼴이 그대로라 리눅스에 저장된 코드가 유지됨
 - 리눅스 수신: `UinputInjector`, `LinuxClipboard`가 인터페이스를 구현. 동작은 그대로
 - 맥 수신: `src/Snapfield.MacReceiver` (.NET 8 콘솔, `osx-arm64`·`osx-x64`)
 
@@ -36,7 +36,7 @@ related: [shared/requirements/mac-receiver.md, shared/decisions/mac-quartz-event
 | `MacScreens.cs` | 화면의 위치, 크기, 물리 크기(mm)를 읽음 |
 | `MacVkMap.cs` | Windows 키 코드 → 맥 키 코드 |
 | `InputSource.cs` | 한/영: 입력 소스를 한글↔영문으로 바꿈 |
-| `InputMath.cs` | 휠 누적(`WheelSteps`), 클릭 횟수(`ClickTracker`) |
+| `InputMath.cs` | 휠 누적(`WheelSteps`), 클릭 횟수(`ClickTracker`), 반복 누름 거르기(`PressOnce`) |
 | `Native.cs` | CoreGraphics, CoreFoundation, Objective-C 런타임 선언 |
 | `MenuBar.cs` | 앱 묶음으로 실행했을 때의 메뉴 막대 항목 |
 | `MainThread.cs` | 주 스레드에서 해야 하는 일을 넘기는 큐 |
@@ -49,8 +49,11 @@ related: [shared/requirements/mac-receiver.md, shared/decisions/mac-quartz-event
 - 휠: Windows 델타 40당 한 줄(한 칸 120 = 세 줄). 남는 값은 누적하고 방향이 바뀌면 버림. 가로는 부호를 뒤집음
 - 조합 키: 눌린 조합 키를 추적해 모든 키·마우스 이벤트에 실음. 그래야 Shift+클릭, Command+클릭이 됨
 - 키 반복: 눌린 키의 다시 누름은 자동 반복으로 표시. 조합 키는 반복하지 않음
-- 한/영: 키를 보내지 않고 입력 소스를 바꿈. 영문 자판이면 한글 입력기로, 아니면 ABC나 U.S.로. 입력 소스 호출은 주 스레드에서만 함
-- 클립보드: 변경 알림이 없어 0.5초마다 변경 횟수를 봄. 글과 그림이 함께 있으면 글을 보냄(Windows와 같은 순서). TIFF는 PNG로 바꿈. 되돌아온 내용은 `ClipboardEcho`로 거름
+- 한/영: 키를 보내지 않고 입력 소스를 바꿈. 길게 눌러 반복된 누름은 무시하고 첫 누름에만 바꿈(`PressOnce`). 영문 자판이면 한글 입력기로, 아니면 ABC나 U.S.로. 입력 소스 호출은 주 스레드에서만 함
+- 클립보드: 변경 알림이 없어 0.5초마다 변경 횟수를 봄. 글과 그림이 함께 있으면 글을 보냄(Windows와 같은 순서). TIFF는 PNG로 바꿈. 되돌아온 내용은 `ClipboardEcho`로 거름. 연결이 없을 때 복사한 것은 보낸 것으로 기억하지 않음. 그래야 다시 연결한 뒤 같은 것을 복사하면 감
+- `--no-clipboard`: 세션에 클립보드를 넘기지 않아 양방향 모두 꺼짐. 리눅스 수신도 같음
+- 기기 이름: 첫 실행 때 맥의 LocalHostName을 `receiver.json`의 `Name`에 저장해 계속 씀. 조작 기기가 이 이름으로 배치를 찾는데, 호스트명은 DHCP나 DNS에 따라 바뀔 수 있음. `--name`이 우선하고, 준 이름은 저장하지 않음
+- `--mm`: 첫 연결 전에만 뜻이 있음. 그 뒤에는 조작 기기가 저장한 크기를 씀
 - 권한: 시작할 때 손쉬운 사용 권한을 확인. 없으면 시스템 창을 띄우고, 설정 위치를 안내하고, 허용될 때까지 기다림
 - 끊기거나 조작 기기가 떠나면 눌린 키와 버튼을 모두 뗌. 보통 키를 먼저, 조합 키를 나중에
 - `--check`: 화면, 권한, 입력 소스만 보여 주고 끝냄. 권한 창을 띄우지 않고 아무것도 넣지 않음

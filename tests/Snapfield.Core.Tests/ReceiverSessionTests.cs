@@ -75,11 +75,11 @@ public class ReceiverSessionTests
         public readonly List<NetMessage> Received = new();
         private readonly AutoResetEvent _got = new(false);
 
-        public Rig()
+        public Rig(bool clipboardOn = true)
         {
             var port = FreePort();
             Session = new ReceiverSession("receiver", port, () => Pin, OneScreen(),
-                Injector, Clipboard, advertise: false);
+                Injector, clipboardOn ? Clipboard : null, advertise: false);
             Session.Start();
 
             // The listener binds on its own thread, so an early dial is refused:
@@ -211,6 +211,57 @@ public class ReceiverSessionTests
 
         rig.Clipboard.RaiseImage(png);
         Assert.Equal(Convert.ToBase64String(png), rig.WaitFor(MsgType.ClipboardImage).Text);
+    }
+
+    /// <summary>--no-clipboard: nothing the PC copies may land here either.</summary>
+    [Fact]
+    public void WithClipboardOffNothingIsAppliedOrSent()
+    {
+        using var rig = new Rig(clipboardOn: false);
+
+        rig.Controller.Send(NetMessage.ClipboardText("from the PC"));
+        rig.Controller.Send(NetMessage.ClipboardPng(new byte[] { 1, 2, 3 }));
+        rig.Clipboard.RaiseText("from here");
+        // Messages are handled in order: once the key is in and Hello is
+        // answered, both clipboard messages have been through as well.
+        rig.Controller.Send(NetMessage.KeyEvent(0x41, 0, true, false));
+        rig.Controller.Send(NetMessage.Hello("controller", Array.Empty<MonitorState>()));
+        rig.WaitUntil(() => rig.Injector.Snapshot().Contains("key 65 True"), "input stopped working.");
+        rig.WaitFor(MsgType.Hello);
+
+        Assert.Empty(rig.Clipboard.AppliedText);
+        Assert.Empty(rig.Clipboard.AppliedPng);
+        lock (rig.Received) Assert.DoesNotContain(rig.Received, m => m.Type == MsgType.Clipboard);
+    }
+
+    [Fact]
+    public void IsConnectedFollowsTheLink()
+    {
+        using var rig = new Rig();
+        rig.WaitUntil(() => rig.Session.IsConnected, "a live link was not reported as connected.");
+
+        rig.Controller.Dispose();
+
+        rig.WaitUntil(() => !rig.Session.IsConnected, "a dropped link still counted as connected.");
+    }
+
+    /// <summary>The controller finds the saved layout by this name; a host name
+    /// that changes with the network must not change it.</summary>
+    [Fact]
+    public void NameFromTheFirstRunIsKeptNextToThePin()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "snapfield-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var pin = ReceiverHost.LoadOrCreatePin(dir);
+            Assert.Equal("책상-맥", ReceiverHost.LoadOrCreateName(dir, () => "책상-맥"));
+            Assert.Equal("책상-맥", ReceiverHost.LoadOrCreateName(dir, () => "dhcp-10-0-0-7"));
+            Assert.Equal(pin, ReceiverHost.LoadOrCreatePin(dir));
+        }
+        finally
+        {
+            try { Directory.Delete(dir, recursive: true); } catch { }
+        }
     }
 
     [Fact]

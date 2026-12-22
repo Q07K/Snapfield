@@ -1,7 +1,7 @@
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Security.Cryptography;
-using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Snapfield.Core.Net;
 
@@ -15,31 +15,44 @@ public static class ReceiverHost
     /// made on first run. It stays the same across restarts so the controller's
     /// saved connection keeps working.
     /// </summary>
-    public static string LoadOrCreatePin(string configDir)
+    public static string LoadOrCreatePin(string configDir) =>
+        LoadOrCreate(configDir, "Pin", () => RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6"));
+
+    /// <summary>
+    /// The device name kept next to the pairing code, taken from
+    /// <paramref name="current"/> on first run. The controller finds a machine's
+    /// saved layout by this name, so it must not follow a host name that changes
+    /// with the network.
+    /// </summary>
+    public static string LoadOrCreateName(string configDir, Func<string> current) =>
+        LoadOrCreate(configDir, "Name", current);
+
+    /// <summary>One value of <c>receiver.json</c>; made and saved when missing,
+    /// leaving the other values in the file alone.</summary>
+    private static string LoadOrCreate(string configDir, string key, Func<string> create)
     {
         var file = Path.Combine(configDir, "receiver.json");
+        var settings = new JsonObject();
         try
         {
-            if (File.Exists(file))
+            if (File.Exists(file) && JsonNode.Parse(File.ReadAllText(file)) is JsonObject saved)
             {
-                using var doc = JsonDocument.Parse(File.ReadAllText(file));
-                if (doc.RootElement.ValueKind == JsonValueKind.Object &&
-                    doc.RootElement.TryGetProperty("Pin", out var saved) &&
-                    saved.ValueKind == JsonValueKind.String &&
-                    saved.GetString() is { Length: > 0 } p)
-                    return p;
+                if (saved[key] is JsonValue v && v.TryGetValue<string>(out var s) && s.Length > 0)
+                    return s;
+                settings = saved;
             }
         }
         catch { /* corrupt config — regenerate */ }
 
-        var pin = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+        var value = create();
         try
         {
             Directory.CreateDirectory(configDir);
-            File.WriteAllText(file, $"{{\"Pin\":\"{pin}\"}}");
+            settings[key] = value;
+            File.WriteAllText(file, settings.ToJsonString());
         }
-        catch { /* unwritable config dir — pin just won't persist */ }
-        return pin;
+        catch { /* unwritable config dir — the value just won't persist */ }
+        return value;
     }
 
     /// <summary>This machine's IPv4 addresses, for the start-up banner.</summary>

@@ -81,6 +81,23 @@ internal static class CF
     }
 }
 
+/// <summary>System Configuration: the names this Mac goes by.</summary>
+internal static class SC
+{
+    private const string Lib = "/System/Library/Frameworks/SystemConfiguration.framework/SystemConfiguration";
+    [DllImport(Lib)] private static extern IntPtr SCDynamicStoreCopyLocalHostName(IntPtr store);
+
+    /// <summary>The Bonjour name from System Settings ("Alices-Mac-mini"). Unlike
+    /// the host name, DHCP and DNS do not change it. Null when it is not set.</summary>
+    public static string? LocalHostName()
+    {
+        var name = SCDynamicStoreCopyLocalHostName(IntPtr.Zero);
+        if (name == IntPtr.Zero) return null;
+        try { return CF.ToString(name); }
+        finally { CF.CFRelease(name); }
+    }
+}
+
 /// <summary>Accessibility trust — the permission event posting rides on.</summary>
 internal static class AX
 {

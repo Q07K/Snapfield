@@ -138,6 +138,30 @@ public class WheelStepsTests
     }
 }
 
+public class PressOnceTests
+{
+    [Fact]
+    public void AHeldKeyCountsOnce()
+    {
+        var key = new PressOnce();
+        Assert.True(key.Update(down: true));
+        Assert.False(key.Update(down: true));
+        Assert.False(key.Update(down: true));
+        Assert.False(key.Update(down: false));
+        Assert.True(key.Update(down: true));
+    }
+
+    /// <summary>The up can be lost when control leaves mid-press.</summary>
+    [Fact]
+    public void ResetForgetsAHeldKey()
+    {
+        var key = new PressOnce();
+        key.Update(down: true);
+        key.Reset();
+        Assert.True(key.Update(down: true));
+    }
+}
+
 public class ClickTrackerTests
 {
     [Fact]
@@ -323,6 +347,19 @@ public class MacNativeTests
             clipboard.Poll(notify: true);
             clipboard.Poll(notify: true);
             Assert.Equal(new[] { "맥에서 복사한 글" }, texts);
+
+            // A copy made while no controller is connected does not go out, and
+            // copying the same thing again after the reconnect does.
+            var connected = false;
+            clipboard.CanSend = () => connected;
+            WriteText(pb, "끊긴 동안 복사한 글");
+            clipboard.Poll(notify: true);
+            Assert.Single(texts);
+            connected = true;
+            WriteText(pb, "끊긴 동안 복사한 글");
+            clipboard.Poll(notify: true);
+            Assert.Equal("끊긴 동안 복사한 글", texts[^1]);
+            Assert.Equal(2, texts.Count);
 
             // Images: the PC's PNG lands byte for byte and is not sent back.
             var png = Convert.FromBase64String(

@@ -74,7 +74,7 @@ if (clipboardOn && !HasCommand(clipProbe)) OfferClipboardInstall(clipPkg);
 
 var clipboard = new LinuxClipboard();
 using var session = new ReceiverSession(
-    name, port, () => pin, ScreenInfo.AsMonitors(screens, name), injector, clipboard);
+    name, port, () => pin, ScreenInfo.AsMonitors(screens, name), injector, clipboardOn ? clipboard : null);
 session.Status += s => Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] {s}");
 
 Console.WriteLine($"""

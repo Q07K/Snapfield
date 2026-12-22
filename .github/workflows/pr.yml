@@ -1,0 +1,75 @@
+name: PR
+
+# Builds and tests every pull request, forks included. Runs the pull request's
+# own code, so it gets a read-only token and no secrets: keep it on
+# pull_request (never pull_request_target) and keep publishing in release.yml
+# and pages.yml.
+#
+# No paths filter on purpose: a job that is skipped by one never reports, which
+# would block merging if these jobs are ever made required checks.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows build and test
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build
+        run: dotnet build Snapfield.sln
+
+      - name: Test
+        run: dotnet test Snapfield.sln --no-build
+
+  # The tests that call into macOS return early anywhere else, so only this job
+  # really runs them. The solution itself holds a WPF app and needs Windows.
+  macos:
+    name: macOS test
+    runs-on: macos-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Test
+        run: dotnet test tests/Snapfield.Core.Tests
+
+  site:
+    name: Install page test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test page logic
+        run: node --test "tests/site/*.test.mjs"

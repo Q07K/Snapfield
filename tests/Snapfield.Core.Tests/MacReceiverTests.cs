@@ -144,11 +144,34 @@ public class PressOnceTests
     public void AHeldKeyCountsOnce()
     {
         var key = new PressOnce();
-        Assert.True(key.Update(down: true));
-        Assert.False(key.Update(down: true));
-        Assert.False(key.Update(down: true));
-        Assert.False(key.Update(down: false));
-        Assert.True(key.Update(down: true));
+        Assert.True(key.Update(down: true, nowMs: 0));
+        Assert.False(key.Update(down: true, nowMs: 1000)); // the longest delay Windows offers
+        for (var t = 1500; t <= 10_000; t += 500)          // and its slowest repeat
+            Assert.False(key.Update(down: true, nowMs: t));
+        Assert.False(key.Update(down: false, nowMs: 10_010));
+        Assert.True(key.Update(down: true, nowMs: 10_050));
+    }
+
+    /// <summary>A dedicated 한/영 key may never report its up.</summary>
+    [Fact]
+    public void WithNoUpALaterDownIsANewPress()
+    {
+        var key = new PressOnce();
+        Assert.True(key.Update(down: true, nowMs: 0));
+        Assert.True(key.Update(down: true, nowMs: 2000));
+        Assert.True(key.Update(down: true, nowMs: 4000));
+    }
+
+    /// <summary>Another key going down ends the repeat, so what follows is a
+    /// new press however soon it comes: 한/영, a letter, 한/영.</summary>
+    [Fact]
+    public void WithNoUpADownAfterAnotherKeyIsANewPress()
+    {
+        var key = new PressOnce();
+        Assert.True(key.Update(down: true, nowMs: 0));
+        key.OtherKeyDown();
+        Assert.True(key.Update(down: true, nowMs: 300));
+        Assert.False(key.Update(down: true, nowMs: 800));
     }
 
     /// <summary>The up can be lost when control leaves mid-press.</summary>
@@ -156,9 +179,9 @@ public class PressOnceTests
     public void ResetForgetsAHeldKey()
     {
         var key = new PressOnce();
-        key.Update(down: true);
+        key.Update(down: true, nowMs: 0);
         key.Reset();
-        Assert.True(key.Update(down: true));
+        Assert.True(key.Update(down: true, nowMs: 100));
     }
 }
 

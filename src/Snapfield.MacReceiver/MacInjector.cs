@@ -116,7 +116,7 @@ public sealed class MacInjector : IInputInjector, IDisposable
         {
             // Switch on the first down only; the hook repeats it while held.
             bool press;
-            lock (_gate) press = _hangul.Update(down);
+            lock (_gate) press = _hangul.Update(down, Environment.TickCount64);
             Log?.Invoke($"키 vk=0x{vk:X2} {(down ? "누름" : "뗌")}{(down && !press ? "(반복)" : "")} → 한/영");
             if (press) MainThread.Post(() =>
             {
@@ -126,6 +126,7 @@ public sealed class MacInjector : IInputInjector, IDisposable
             });
             return;
         }
+        if (down) lock (_gate) _hangul.OtherKeyDown();
         if (!MacVkMap.TryGet(vk, out var keycode))
         {
             Log?.Invoke($"키 vk=0x{vk:X2} {(down ? "누름" : "뗌")} → 맥에 대응하는 키 없음");

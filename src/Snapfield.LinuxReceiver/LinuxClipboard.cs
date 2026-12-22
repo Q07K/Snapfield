@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
+using Snapfield.Core.Net;
 
 namespace Snapfield.LinuxReceiver;
 
@@ -13,7 +14,7 @@ namespace Snapfield.LinuxReceiver;
 /// receivers (never bounce back what the PC just sent). Degrades to
 /// PC→Linux only (and warns) when the backend tool isn't installed.
 /// </summary>
-public sealed class LinuxClipboard : IDisposable
+public sealed class LinuxClipboard : IReceiverClipboard, IDisposable
 {
     private const int TextCap = 500_000;
     private const int PngCap = 8 * 1024 * 1024;

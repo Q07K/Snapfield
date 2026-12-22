@@ -8,6 +8,8 @@ const ASSET_PATTERNS = {
   apk: /^Snapfield-v[\d.]+\.apk$/,
   linuxX64: /^Snapfield-Receiver-v[\d.]+-linux-x64$/,
   linuxArm64: /^Snapfield-Receiver-v[\d.]+-linux-arm64$/,
+  macArm64: /^Snapfield-Receiver-v[\d.]+-macos-arm64$/,
+  macX64: /^Snapfield-Receiver-v[\d.]+-macos-x64$/,
 };
 
 /**

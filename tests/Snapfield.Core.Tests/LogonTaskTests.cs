@@ -115,6 +115,8 @@ public class LogonTaskTests
     [InlineData(@"D:\Apps\Snapfield-v0.16.8.exe")] // rolling back is the user's choice too
     public void ShouldReregister_ReleaseDownloadElsewhere_IsTrue(string runningExe)
     {
+        if (!OperatingSystem.IsWindows()) return; // elsewhere Path does not split on a backslash
+
         Assert.True(LogonTask.ShouldReregister(CurrentTaskXml, runningExe));
     }
 

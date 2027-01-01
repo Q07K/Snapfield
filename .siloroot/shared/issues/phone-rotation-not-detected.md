@@ -2,7 +2,7 @@
 type: issue
 status: 열림
 created: 2027-01-01
-related: [shared/requirements/play-store-release.md, shared/architecture.md]
+related: [shared/requirements/play-store-release.md, shared/guides/releases.md, shared/architecture.md]
 ---
 
 # 폰을 돌려도 PC가 모르고, 커서가 화면 일부에만 닿음
@@ -29,6 +29,7 @@ related: [shared/requirements/play-store-release.md, shared/architecture.md]
   - 가장 가까운 화면을 향한 변은 자리와 가운데를 지킴. 겹치지 않고, 되돌리면 원래 자리로 옴
   - 보정한 크기도 지킴
 - PC 커서: 조작 중이던 화면 안으로 커서를 옮겨 둠
+- v0.17.8 (exe, apk)에 넣음. PR #17, 태그 전
 
 ## 다시 안 나게
 

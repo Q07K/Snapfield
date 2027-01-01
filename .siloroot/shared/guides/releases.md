@@ -3,7 +3,7 @@ type: log
 status: 사용 중
 created: 2026-07-14
 origin: docs/releases.md
-related: [shared/conventions/release.md, shared/decisions/android-keyboard-auto-switch.md, shared/guides/overview.md, shared/guides/install-guide.md, shared/decisions/run-as-admin.md, shared/decisions/binary-fast-path.md, shared/decisions/encrypted-transport-with-pairing-code.md, shared/decisions/linux-uinput-injection.md, shared/issues/wheel-leak-to-controller.md, shared/issues/connect-button-no-response.md, shared/issues/seam-crossing-pingpong.md, shared/issues/autostart-stale-version.md, shared/issues/capture-freeze-on-receiver-hang.md, shared/issues/diagonal-jump-routing.md, shared/issues/firewall-rule-stale-exe.md, shared/ideas/large-file-chunk-transfer.md, shared/ideas/desktop-code-signing.md, shared/requirements/in-app-update.md, shared/ideas/update-check.md]
+related: [shared/conventions/release.md, shared/decisions/android-keyboard-auto-switch.md, shared/guides/overview.md, shared/guides/install-guide.md, shared/decisions/run-as-admin.md, shared/decisions/binary-fast-path.md, shared/decisions/encrypted-transport-with-pairing-code.md, shared/decisions/linux-uinput-injection.md, shared/issues/phone-rotation-not-detected.md, shared/requirements/mac-receiver.md, shared/issues/wheel-leak-to-controller.md, shared/issues/connect-button-no-response.md, shared/issues/seam-crossing-pingpong.md, shared/issues/autostart-stale-version.md, shared/issues/capture-freeze-on-receiver-hang.md, shared/issues/diagonal-jump-routing.md, shared/issues/firewall-rule-stale-exe.md, shared/ideas/large-file-chunk-transfer.md, shared/ideas/desktop-code-signing.md, shared/requirements/in-app-update.md, shared/ideas/update-check.md]
 ---
 
 # 릴리스 히스토리
@@ -19,6 +19,8 @@ related: [shared/conventions/release.md, shared/decisions/android-keyboard-auto-
 
 | 버전 | 종류 | 문서 |
 | --- | --- | --- |
+| v0.17.8 | 이슈 | `shared/issues/phone-rotation-not-detected.md` |
+| v0.17.8 | 요구사항 | `shared/requirements/mac-receiver.md` |
 | v0.17.7 | 이슈 | `shared/issues/clipboard-echo-loop.md` |
 | v0.17.5 | 결정 | `shared/decisions/android-keyboard-auto-switch.md` |
 | v0.17.5 | 요구사항 | `shared/requirements/play-store-release.md` |
@@ -41,6 +43,12 @@ related: [shared/conventions/release.md, shared/decisions/android-keyboard-auto-
 
 다크 테마가 끊기던 곳과 작고 흐린 글자를 정리. 시안을 나란히 비교해 고른 안을 반영했다.
 
+- **v0.17.8** (exe, apk, linux, mac): **폰 회전 따라가기, 첫 맥 수신 파일**
+  - 연결한 채 폰을 돌리면 바뀐 화면 크기를 PC에 다시 보냄. 전에는 연결 때 한 번만 보내 가로로 돌리면 화면 일부에만 닿았음 (PR #17)
+  - PC 배치의 폰도 함께 돌아감. 가장 가까운 화면을 향한 변은 제자리. 조작 중에 돌려도 커서가 폰에 남음
+  - 한쪽만 올려도 연결됨. 폰만 올리면 가로·세로 속도가 어긋나고, 조작 중에 돌리면 커서가 PC로 돌아올 수 있음
+  - 맥(Apple Silicon, Intel) 수신 데몬이 처음 나옴 (PR #11, #15, #16)
+  - 리눅스: `--no-clipboard`가 PC→수신 기기 방향도 끔 (PR #15)
 - **v0.17.7** (exe, apk): **휴대폰과 연결과 함께 쓸 때 클립보드 무한 반복 고침**
   - Windows "휴대폰과 연결"의 클립보드 동기화도 켜 두면 복사한 내용이 PC와 폰 사이를 끝없이 오가고, 다른 걸 복사해도 덮어써지던 문제를 고침 (#6, PR #8)
   - 방금 주고받은 내용이 15초 안에 다시 돌아오면 보내지도, 다시 쓰지도 않음. 한쪽만 새 버전이어도 끊김

@@ -64,6 +64,14 @@ public sealed class CursorRouter
     {
         _layout = layout;
         _mapper = new CoordinateMapper(layout);
+
+        // The screen under a remote cursor may have moved or turned (a phone on
+        // its side): keep the cursor on it. Left where it was, the point can fall
+        // outside the new rect, and the next move would hop to whichever monitor
+        // is nearest — usually home.
+        if (Active is null || IsLocalActive || layout.Find(Active.Key) is not { } now) return;
+        Active = now;
+        Virtual = now.PhysicalBounds.ClampInside(Virtual, EdgeEpsMm);
     }
 
     /// <summary>Initialise the virtual cursor from a real local pixel position.</summary>

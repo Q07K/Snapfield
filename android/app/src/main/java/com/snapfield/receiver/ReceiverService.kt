@@ -10,11 +10,13 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Point
+import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings
+import android.view.Display
 import android.view.WindowManager
 import com.snapfield.receiver.input.SnapfieldAccessibilityService
 import com.snapfield.receiver.input.KeyboardSwitch
@@ -80,6 +82,8 @@ class ReceiverService : Service() {
         // (foreground, or the Snapfield keyboard is the selected IME).
         (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager)
             .addPrimaryClipChangedListener(clipChanged)
+        (getSystemService(DISPLAY_SERVICE) as DisplayManager)
+            .registerDisplayListener(displayChanged, main)
         applyKeepAwake()
         setStatus("연결 대기 중 — 포트 $PORT")
     }
@@ -92,6 +96,7 @@ class ReceiverService : Service() {
             (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager)
                 .removePrimaryClipChangedListener(clipChanged)
         } catch (_: Exception) {}
+        (getSystemService(DISPLAY_SERVICE) as DisplayManager).unregisterDisplayListener(displayChanged)
         beacon?.stop()
         link?.close()
         stateKind = "off"
@@ -143,7 +148,9 @@ class ReceiverService : Service() {
             MsgType.Hello -> {
                 // Controller identified itself (pin already verified by the
                 // handshake) — answer with this device's screen.
-                link?.send(NetMessage.hello(deviceName(), listOf(screenAsMonitor())))
+                val screen = screenAsMonitor()
+                sentScreen = screen
+                link?.send(NetMessage.hello(deviceName(), listOf(screen)))
                 stateKind = "connected"
                 controllerName = msg.machineId
                 setStatus("'${msg.machineId ?: "controller"}'에 연결됨. 제어 대기 중.")
@@ -184,6 +191,28 @@ class ReceiverService : Service() {
     }
 
     // ── this device as a monitor on the plane ─────────────────────────────────
+    /** The screen the PC currently has for us. */
+    @Volatile private var sentScreen: MonitorState? = null
+
+    /**
+     * Turning the phone swaps its width and height, and the PC aims the cursor
+     * by them: say Hello again with the new screen. The PC takes a repeated
+     * Hello as "this is my screen now", older builds included. Fires for
+     * brightness and refresh rate too, hence the size check.
+     */
+    private val displayChanged = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) {}
+        override fun onDisplayRemoved(displayId: Int) {}
+        override fun onDisplayChanged(displayId: Int) {
+            if (displayId != Display.DEFAULT_DISPLAY || !peerUp()) return
+            val screen = screenAsMonitor()
+            val sent = sentScreen ?: return
+            if (screen.pixelWidth == sent.pixelWidth && screen.pixelHeight == sent.pixelHeight) return
+            sentScreen = screen
+            link?.send(NetMessage.hello(deviceName(), listOf(screen)))
+        }
+    }
+
     private fun screenAsMonitor(): MonitorState {
         val wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val size = Point()

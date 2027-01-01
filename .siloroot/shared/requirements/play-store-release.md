@@ -2,7 +2,7 @@
 type: requirement
 status: 진행 중
 created: 2026-12-07
-related: [shared/ideas/play-store-release.md, shared/decisions/play-app-signing-google-key.md, shared/guides/play-store-listing.md, shared/roadmap.md, shared/guides/install-guide.md, shared/conventions/release.md, shared/decisions/android-keyboard-auto-switch.md]
+related: [shared/ideas/play-store-release.md, shared/decisions/play-app-signing-google-key.md, shared/guides/play-store-listing.md, shared/roadmap.md, shared/guides/install-guide.md, shared/conventions/release.md, shared/decisions/android-keyboard-auto-switch.md, shared/issues/phone-rotation-not-detected.md]
 ---
 
 # 안드로이드 수신 앱 Play 스토어 출시
@@ -36,8 +36,8 @@ related: [shared/ideas/play-store-release.md, shared/decisions/play-app-signing-
 | 스토어 등록정보: 아이콘, 그래픽 이미지, 스크린샷, 설명 | 완료 (2026-12-07 Console에 저장). 문구·그래픽 원본 `shared/guides/play-store-listing.md` |
 | 첫 비공개 테스트 출시 (74, 0.17.4) | 출시됨 (2026-12-07 22:36 제출 → 22:56 승인, 변경사항 14개). 카테고리 도구, 태그 도구·생산성·키보드. 의견 채널 GitHub Issues(이슈 템플릿 195db94) |
 | 테스트 의견 반영 v0.17.5 | 커서 크기(밀도 맞춤, 보통·크게·아주 크게), 설정 화면 분리, 접근성·키보드 꺼짐 알림. GitHub 이슈 #2 #3, PR #5 머지(86971f7), v0.17.5 태그 (2026-12-08). 키보드 자동 전환(#4)과 앱 디자인도 함께 넣음. Play 접근성 신고 영상·설명 고쳐 제출 2로 검토 중 |
-| 비공개 테스트 12명 14일 | 모집 시작 전. 테스터 2명, 10명 이상 더 필요. 참여 링크는 Alpha 트랙 테스터 탭. 목록(Snapfield testers)에 있는 계정만 참여 가능 |
-| 프로덕션 액세스 신청, 게시 | 시작 전 |
+| 비공개 테스트 12명 14일 | 완료. 프로덕션 액세스가 나옴 |
+| 프로덕션 액세스 신청, 게시 | 액세스 받음 (2027-01-01 알림 확인). 게시는 아직. 비공개 테스트의 최신은 77 (0.17.7). 회전 수정(`shared/issues/phone-rotation-not-detected.md`)은 아직 릴리스 안 됨 |
 
 ## 코드 준비
 
@@ -63,7 +63,7 @@ related: [shared/ideas/play-store-release.md, shared/decisions/play-app-signing-
 | 결정 | `shared/decisions/android-fgs-connected-device.md`, `shared/decisions/play-app-signing-google-key.md`, `shared/decisions/main-pr-only-owner-merge.md` |
 | 설계 | |
 | 구현 계획 | |
-| 이슈 | |
+| 이슈 | `shared/issues/phone-rotation-not-detected.md` |
 
 ## 결과
 

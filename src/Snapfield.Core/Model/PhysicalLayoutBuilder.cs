@@ -48,6 +48,7 @@ public static class PhysicalLayoutBuilder
     /// appended to the right of the plane (the pre-calibration default).
     /// Detected pixel bounds always win over saved ones — the OS is the truth
     /// for pixel space; the calibration file is the truth for physical space.
+    /// A remote turned on its side since then (a phone) has its placement turned too.
     /// </summary>
     public static List<MonitorInfo> Calibrated(
         IReadOnlyList<MonitorInfo> localDetected,
@@ -70,11 +71,55 @@ public static class PhysicalLayoutBuilder
         {
             var prior = saved?.Find(r.Key);
             if (prior is null) unplacedRemote.Add(r);
-            else placedRemote.Add(r with { PhysicalBounds = prior.PhysicalBounds });
+            else placedRemote.Add(r with
+            {
+                PhysicalBounds = TurnToMatch(r.PixelBounds, prior.PhysicalBounds,
+                    result.Concat(remote.Where(o => o.Key != r.Key).Select(o => saved!.Find(o.Key)).OfType<MonitorInfo>())
+                        .Select(m => m.PhysicalBounds)),
+            });
         }
 
         result.AddRange(placedRemote);
         return unplacedRemote.Count > 0 ? AppendToRight(result, unplacedRemote) : result;
+    }
+
+    /// <summary>
+    /// Turns a saved placement by 90° when the screen is now the other way up, and
+    /// returns it untouched otherwise. Compared against the saved MILLIMETRES, not
+    /// the saved pixels: older builds saved turned pixels on an unturned rect.
+    ///
+    /// The edge facing the nearest neighbour keeps its place and its middle, so the
+    /// seam the user made stays a seam. Turning about the centre would push a
+    /// flush phone into the monitor, and an overlapped seam can't be crossed.
+    /// </summary>
+    private static PhysicalRect TurnToMatch(PixelRect now, PhysicalRect saved, IEnumerable<PhysicalRect> others)
+    {
+        if (now.Width == now.Height || saved.WidthMm == saved.HeightMm) return saved;
+        if (now.Width > now.Height == saved.WidthMm > saved.HeightMm) return saved;
+
+        var (w, h) = (saved.HeightMm, saved.WidthMm);
+        var x = saved.Center.XMm - w / 2;
+        var y = saved.Center.YMm - h / 2;
+
+        // Signed gap to a neighbour on each side; the widest one is the side it is on.
+        (double Gap, int Side) Facing(PhysicalRect o) => new[]
+        {
+            (saved.XMm - o.Right, 0),   // o is to the left
+            (o.XMm - saved.Right, 1),   // right
+            (saved.YMm - o.Bottom, 2),  // above
+            (o.YMm - saved.Bottom, 3),  // below
+        }.Max();
+
+        var near = others.Select(Facing).OrderBy(f => f.Gap).ToList();
+        if (near.Count > 0)
+            switch (near[0].Side)
+            {
+                case 0: x = saved.XMm; break;
+                case 1: x = saved.Right - w; break;
+                case 2: y = saved.YMm; break;
+                case 3: y = saved.Bottom - h; break;
+            }
+        return new PhysicalRect(x, y, w, h);
     }
 
     /// <summary>

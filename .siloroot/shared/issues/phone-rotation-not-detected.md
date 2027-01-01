@@ -29,7 +29,7 @@ related: [shared/requirements/play-store-release.md, shared/guides/releases.md, 
   - 가장 가까운 화면을 향한 변은 자리와 가운데를 지킴. 겹치지 않고, 되돌리면 원래 자리로 옴
   - 보정한 크기도 지킴
 - PC 커서: 조작 중이던 화면 안으로 커서를 옮겨 둠
-- v0.17.8 (exe, apk)에 넣음. PR #17, 태그 전
+- v0.17.8 (exe, apk)에 넣음. PR #17 머지(7e53008), 태그 v0.17.8 (2027-01-01)
 
 ## 다시 안 나게
 
